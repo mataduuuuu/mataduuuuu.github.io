@@ -1,0 +1,35 @@
+{
+ "background_color": "#edf0f3",
+ "categories": [
+  "finance",
+  "utilities"
+ ],
+ "description": "估算温尼伯买车的含税落地价、月供、双周供与总利息。",
+ "dir": "ltr",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ],
+ "id": "../",
+ "lang": "zh-CN",
+ "name": "温尼伯买车预算计算器",
+ "scope": "./",
+ "short_name": "买车预算",
+ "start_url": "./",
+ "theme_color": "#10222f"
+}
