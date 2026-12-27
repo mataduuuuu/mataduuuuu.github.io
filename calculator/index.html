@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="估算温尼伯买车的含税落地价、月供、双周供与总利息。" />
+    <meta name="application-name" content="买车预算" />
+    <meta name="theme-color" content="#10222f" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="买车预算" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+    <title>温尼伯买车预算计算器</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #edf0f3;
+        --panel: #ffffff;
+        --panel-2: #f6f8fa;
+        --ink: #15222d;
+        --muted: #5b6b78;
+        --line: #d8e0e7;
+        --accent: #cf3527;
+        --accent-ink: #ffffff;
+        --navy: #10222f;
+        --navy-2: #183242;
+        --amber: #ffb454;
+        --good: #177245;
+        --radius: 18px;
+        --shadow: 0 14px 34px rgba(16, 34, 47, 0.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c141b;
+          --panel: #15212b;
+          --panel-2: #1a2834;
+          --ink: #e9eff4;
+          --muted: #a3b2bf;
+          --line: #2a3a47;
+          --accent: #e4574a;
+          --navy: #0a1a25;
+          --navy-2: #122b3b;
+          --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+        line-height: 1.55;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 18px 40px; }
+
+      /* ---------- header ---------- */
+      header.top {
+        display: flex; flex-wrap: wrap; align-items: flex-end;
+        justify-content: space-between; gap: 10px 20px; margin-bottom: 18px;
+      }
+      h1 { font-size: clamp(26px, 5vw, 38px); line-height: 1.2; margin: 0; font-weight: 800; letter-spacing: .01em; }
+      h1 .thin { color: var(--accent); }
+      .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 15px; max-width: 34em; }
+      .byline {
+        flex: none; text-align: right; font-size: 14px; color: var(--muted);
+        border: 1px solid var(--line); background: var(--panel);
+        border-radius: 12px; padding: 8px 14px;
+      }
+      .byline strong { color: var(--ink); font-size: 16px; }
+
+      /* ---------- add to home screen ---------- */
+      .install-card {
+        display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+        margin: 0 0 18px; padding: 16px 18px;
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+      }
+      .install-card[hidden] { display: none; }
+      .install-icon {
+        width: 58px; height: 58px; flex: none; border-radius: 15px;
+        box-shadow: 0 6px 16px rgba(16, 34, 47, .22);
+      }
+      .install-copy { flex: 1 1 260px; min-width: 0; }
+      .install-copy h2 { margin: 0; font-size: 17px; line-height: 1.35; }
+      .install-copy p { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+      .install-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .install-button {
+        appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 700;
+        background: var(--accent); color: #fff; border-radius: 12px;
+        padding: 12px 18px; min-height: 48px; font-size: 15px;
+      }
+      .install-button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+      .install-status { color: var(--good); font-size: 14px; font-weight: 600; }
+      .install-help {
+        flex-basis: 100%; border-top: 1px solid var(--line); padding-top: 13px;
+        color: var(--muted); font-size: 14.5px;
+      }
+      .install-help[hidden] { display: none; }
+      .install-help ol { margin: 0; padding-left: 1.35em; }
+      .install-help li + li { margin-top: 4px; }
+      .install-help strong { color: var(--ink); }
+      .install-help p { margin: 9px 0 0; }
+      @media (display-mode: standalone) {
+        .install-card { display: none; }
+      }
+
+      /* ---------- layout ---------- */
+      .grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 18px; align-items: start; }
+      .card {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+      }
+      .card h2 { font-size: 18px; margin: 0 0 4px; }
+      .card .hint { color: var(--muted); font-size: 13.5px; margin: 0 0 14px; }
+
+      /* ---------- segmented controls ---------- */
+      .seg { display: grid; gap: 8px; }
+      .seg.tax { grid-template-columns: repeat(3, 1fr); }
+      .seg.term { grid-template-columns: repeat(5, 1fr); }
+      .seg button {
+        appearance: none; border: 1.5px solid var(--line); background: var(--panel-2);
+        color: var(--ink); border-radius: 12px; padding: 9px 6px; min-height: 48px;
+        font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; line-height: 1.35;
+      }
+      .seg button small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+      .seg button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+      .seg button[aria-pressed="true"] small { color: rgba(255,255,255,.85); }
+      .seg button:focus-visible, input:focus-visible, .cta button:focus-visible {
+        outline: 3px solid var(--amber); outline-offset: 2px;
+      }
+      .tax-note { font-size: 13.5px; color: var(--muted); margin: 10px 2px 0; }
+      .tax-note strong { color: var(--ink); }
+
+      /* ---------- fields ---------- */
+      .field { padding: 16px 0 4px; border-top: 1px solid var(--line); margin-top: 16px; }
+      .field:first-of-type { border-top: 0; margin-top: 6px; padding-top: 6px; }
+      .field-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+      .field label { font-weight: 700; font-size: 16px; }
+      .field label .opt { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 6px; }
+      .numbox {
+        display: flex; align-items: center; gap: 2px; flex: none;
+        border: 1.5px solid var(--line); border-radius: 10px; background: var(--panel-2);
+        padding: 0 10px; min-height: 44px;
+      }
+      .numbox .unit { color: var(--muted); font-size: 14px; }
+      .numbox input {
+        border: 0; background: transparent; color: var(--ink); font: inherit;
+        font-size: 17px; font-weight: 700; width: 92px; text-align: right;
+        font-variant-numeric: tabular-nums; min-height: 42px; padding: 0;
+      }
+      .numbox input:focus { outline: none; }
+      .numbox:focus-within { border-color: var(--accent); }
+      input[type="range"] {
+        -webkit-appearance: none; appearance: none; width: 100%; height: 38px;
+        background: transparent; margin: 2px 0 0; cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 6px; border-radius: 3px; background: var(--line);
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none; width: 28px; height: 28px; margin-top: -11px;
+        border-radius: 50%; background: var(--accent); border: 3px solid var(--panel);
+        box-shadow: 0 2px 8px rgba(0,0,0,.25);
+      }
+      input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
+      input[type="range"]::-moz-range-thumb {
+        width: 22px; height: 22px; border-radius: 50%; background: var(--accent);
+        border: 3px solid var(--panel); box-shadow: 0 2px 8px rgba(0,0,0,.25);
+      }
+      .scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: -4px; }
+
+      /* ---------- results ---------- */
+      .results {
+        background: linear-gradient(160deg, var(--navy-2), var(--navy));
+        color: #eef4f8; border: 0; position: sticky; top: 18px;
+      }
+      .results .r-label { font-size: 14px; color: var(--amber); font-weight: 700; margin: 0; }
+      .monthly {
+        font-size: clamp(46px, 9vw, 64px); font-weight: 800; line-height: 1.1;
+        margin: 2px 0 0; font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+      }
+      .monthly .per { font-size: 17px; font-weight: 600; color: #b9c9d4; }
+      .biweekly { margin: 4px 0 0; color: #c8d6df; font-size: 15px; }
+      .biweekly strong { color: #fff; font-variant-numeric: tabular-nums; }
+
+      /* compliance strip: cash total / term / APR / cost of credit, same panel as monthly */
+      .compliance {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px;
+        margin-top: 16px; padding: 14px; border-radius: 12px;
+        background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
+      }
+      .compliance .c-label { display: block; font-size: 12.5px; color: #a9bfcd; }
+      .compliance .c-value { display: block; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+      .breakdown { margin-top: 16px; }
+      .row {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+        padding: 8px 0; border-top: 1px dashed rgba(255,255,255,.18); font-size: 15px;
+      }
+      .row .k { color: #c8d6df; }
+      .row .v { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+      .row.total .k, .row.total .v { color: #fff; font-size: 16.5px; }
+      .row .v.neg { color: var(--amber); }
+      .warn {
+        display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+        background: rgba(255,180,84,.16); border: 1px solid rgba(255,180,84,.5);
+        font-size: 13.5px; color: #ffd9a3;
+      }
+      .warn.show { display: block; }
+      .estimate-note { font-size: 12.5px; color: #93a9b8; margin: 14px 0 0; }
+
+      .mobile-breakdown { display: none; }
+      .mobile-breakdown .row { border-top: 1px dashed var(--line); }
+      .mobile-breakdown .row .k { color: var(--muted); }
+      .mobile-breakdown .row.total .k, .mobile-breakdown .row.total .v { color: var(--ink); }
+      .mobile-breakdown .row .v.neg { color: var(--accent); }
+
+      /* ---------- lower sections ---------- */
+      .lower { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; align-items: start; }
+      .tax-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+      .tax-table td { padding: 9px 0; border-top: 1px solid var(--line); vertical-align: top; }
+      .tax-table tr:first-child td { border-top: 0; }
+      .tax-table td.rate { text-align: right; font-weight: 800; white-space: nowrap; padding-left: 14px; }
+      .tax-table .sub { color: var(--muted); font-size: 13px; }
+      .reverse-out { margin-top: 8px; }
+      .reverse-out .big {
+        font-size: clamp(32px, 6vw, 42px); font-weight: 800; line-height: 1.15;
+        font-variant-numeric: tabular-nums; color: var(--accent);
+      }
+      .reverse-out p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+
+      /* ---------- CTA ---------- */
+      .cta {
+        margin-top: 18px; border-radius: var(--radius); padding: 24px 22px;
+        background: linear-gradient(150deg, var(--navy-2), var(--navy)); color: #eef4f8;
+        box-shadow: var(--shadow);
+      }
+      .cta h2 { margin: 0 0 6px; font-size: clamp(20px, 4vw, 26px); line-height: 1.35; }
+      .cta p { margin: 0 0 16px; color: #c8d6df; font-size: 15px; max-width: 40em; }
+      .cta p strong { color: #fff; }
+      .cta .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      .cta button {
+        appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 700;
+        background: var(--accent); color: #fff; border-radius: 12px;
+        padding: 13px 20px; min-height: 50px; font-size: 15.5px;
+      }
+      .cta .copy-status { font-size: 14px; color: var(--amber); }
+      .cta textarea {
+        display: none; width: 100%; margin-top: 14px; border-radius: 12px; padding: 12px;
+        border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08);
+        color: #fff; font: inherit; font-size: 14.5px; min-height: 96px; resize: vertical;
+      }
+      .cta textarea.show { display: block; }
+
+      footer { margin-top: 20px; color: var(--muted); font-size: 12.5px; }
+      footer p { margin: 0 0 6px; }
+
+      @media (max-width: 860px) {
+        .wrap { padding: 16px 14px 34px; }
+        .grid { grid-template-columns: 1fr; }
+        .results { order: -1; top: 10px; z-index: 5; padding: 16px 18px; }
+        .results .breakdown, .results .estimate-note { display: none; }
+        .monthly { font-size: 44px; }
+        .compliance { margin-top: 12px; padding: 11px 12px; gap: 8px 12px; }
+        .compliance .c-value { font-size: 15.5px; }
+        .mobile-breakdown { display: block; }
+        .lower { grid-template-columns: 1fr; }
+        .byline { text-align: left; }
+        .install-card { gap: 12px; padding: 14px; }
+        .install-icon { width: 52px; height: 52px; border-radius: 13px; }
+        .install-copy { flex-basis: calc(100% - 64px); }
+        .install-actions, .install-button { width: 100%; }
+        .install-status { width: 100%; text-align: center; }
+        .seg.tax button { font-size: 13.5px; }
+        .numbox input { width: 82px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div>
+          <h1>温尼伯买车<span class="thin">预算计算器</span></h1>
+          <p class="subtitle">拖动滑杆，马上看清月供、含税落地价和总利息。所有金额为加元（CAD），结果为估算，实际以店内确认为准。</p>
+        </div>
+        <div class="byline"><strong>Du</strong> · Jim Gauthier Kia<br />小红书：温尼伯起亚小杜</div>
+      </header>
+
+      <section class="install-card" id="installCard" aria-label="添加到主屏幕">
+        <img class="install-icon" src="data:image/png;base64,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" alt="" width="58" height="58" />
+        <div class="install-copy">
+          <h2>把计算器存到手机主屏幕</h2>
+          <p>下次看车算月供，点图标就能打开，不用再翻聊天记录找链接。</p>
+        </div>
+        <div class="install-actions">
+          <button class="install-button" id="installButton" type="button" aria-expanded="false" aria-controls="installHelp">添加到主屏幕</button>
+          <span class="install-status" id="installStatus" role="status"></span>
+        </div>
+        <div class="install-help" id="installHelp" hidden></div>
+      </section>
+
+      <div class="grid">
+        <!-- ================= inputs ================= -->
+        <section class="card" aria-label="预算输入">
+          <h2>你的预算</h2>
+          <p class="hint">先选购车方式（决定税费算法），再调整下面几项。</p>
+
+          <div class="seg tax" role="group" aria-label="购车方式与税费">
+            <button type="button" data-tax="dealer" aria-pressed="true">经销商购车<small>新车 / 二手车 · GST+PST 12%</small></button>
+            <button type="button" data-tax="private" aria-pressed="false">私人购买<small>二手车私卖 · PST 7%</small></button>
+            <button type="button" data-tax="none" aria-pressed="false">不含税<small>只看车价本身</small></button>
+          </div>
+          <p class="tax-note" id="taxNote"></p>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="priceNum">车辆价格</label>
+              <div class="numbox"><span class="unit">$</span><input id="priceNum" type="number" inputmode="numeric" min="0" max="300000" step="250" value="20000"></div>
+            </div>
+            <input id="priceRange" type="range" min="3000" max="100000" step="250" value="20000" aria-label="车辆价格滑杆">
+            <div class="scale"><span>$3,000</span><span>$100,000</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="downNum">首付</label>
+              <div class="numbox"><span class="unit">$</span><input id="downNum" type="number" inputmode="numeric" min="0" max="200000" step="250" value="2000"></div>
+            </div>
+            <input id="downRange" type="range" min="0" max="50000" step="250" value="2000" aria-label="首付滑杆">
+            <div class="scale"><span>$0</span><span>$50,000</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="tradeNum">置换估值<span class="opt">可选，没有旧车就填 0</span></label>
+              <div class="numbox"><span class="unit">$</span><input id="tradeNum" type="number" inputmode="numeric" min="0" max="200000" step="250" value="0"></div>
+            </div>
+            <input id="tradeRange" type="range" min="0" max="50000" step="250" value="0" aria-label="置换估值滑杆">
+            <div class="scale"><span>$0</span><span>$50,000</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label>贷款年限</label>
+            </div>
+            <div class="seg term" role="group" aria-label="贷款年限" style="margin-top:10px">
+              <button type="button" data-years="3" aria-pressed="false">3 年</button>
+              <button type="button" data-years="4" aria-pressed="false">4 年</button>
+              <button type="button" data-years="5" aria-pressed="true">5 年</button>
+              <button type="button" data-years="6" aria-pressed="false">6 年</button>
+              <button type="button" data-years="7" aria-pressed="false">7 年</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="aprNum">利率 APR<span class="opt">按你的信用情况调整</span></label>
+              <div class="numbox"><input id="aprNum" type="number" inputmode="decimal" min="0" max="30" step="0.01" value="6.99"><span class="unit">%</span></div>
+            </div>
+            <input id="aprRange" type="range" min="0" max="20" step="0.01" value="6.99" aria-label="利率滑杆">
+            <div class="scale"><span>0%</span><span>20%</span></div>
+          </div>
+        </section>
+
+        <!-- ================= results ================= -->
+        <aside class="card results" aria-label="计算结果">
+          <p class="r-label">月供估算</p>
+          <p class="monthly"><span data-out="monthly">$0</span><span class="per"> / 月</span></p>
+          <p class="biweekly">双周供约 <strong data-out="biweekly">$0</strong>（按月供换算）</p>
+
+          <div class="compliance" aria-label="贷款关键信息">
+            <div><span class="c-label" data-out="cashLabel">含税现金总价（估算）</span><span class="c-value" data-out="cashTotal">$0</span></div>
+            <div><span class="c-label">贷款期限</span><span class="c-value" data-out="termLabel">5 年 · 60 期</span></div>
+            <div><span class="c-label">年利率 APR</span><span class="c-value" data-out="aprLabel">6.99%</span></div>
+            <div><span class="c-label">信贷总成本（总利息）</span><span class="c-value" data-out="totalInterest">$0</span></div>
+          </div>
+
+          <div class="breakdown" id="breakdownDesktop"></div>
+          <div class="warn" data-out="warn"></div>
+          <p class="estimate-note">估算不含 doc / admin fee 等经销商费用，该费用未包含在内，需到店确认；税费与最终价格以店内确认为准。</p>
+        </aside>
+
+        <!-- breakdown duplicated for phones, where the sticky panel stays compact -->
+        <section class="card mobile-breakdown" aria-label="费用明细">
+          <h2>费用明细</h2>
+          <p class="hint">和上方月供同一套数字。</p>
+          <div id="breakdownMobile"></div>
+          <p class="hint" style="margin:12px 0 0">估算不含 doc / admin fee 等经销商费用，需到店确认；税费与最终价格以店内确认为准。</p>
+        </section>
+      </div>
+
+      <div class="lower">
+        <section class="card" aria-label="曼省税费说明">
+          <h2>曼省买车税费，怎么算</h2>
+          <p class="hint">曼尼托巴省（Manitoba）三种情况，税率不一样：</p>
+          <table class="tax-table">
+            <tr>
+              <td><strong>新车</strong><br><span class="sub">GST 5% + PST 7%</span></td>
+              <td class="rate">12%</td>
+            </tr>
+            <tr>
+              <td><strong>二手车 · 经销商购买</strong><br><span class="sub">同样收 GST 5% + PST 7%</span></td>
+              <td class="rate">12%</td>
+            </tr>
+            <tr>
+              <td><strong>二手车 · 私人买卖</strong><br><span class="sub">只收 PST 7%（上牌时缴纳）</span></td>
+              <td class="rate">7%</td>
+            </tr>
+          </table>
+          <p class="hint" style="margin:12px 0 0">经销商购车时，置换旧车通常能减少应税金额，本计算器按「车价 − 置换估值」估算税额。doc / admin fee 未包含在估算内，需到店确认。</p>
+        </section>
+
+        <section class="card" aria-label="按月供反推预算">
+          <h2>反过来算：每月能承受多少？</h2>
+          <p class="hint">输入你舒服的月供，反推大概能看什么价位的车。</p>
+          <div class="field" style="border-top:0;margin-top:0;padding-top:0">
+            <div class="field-head">
+              <label for="targetNum">目标月供</label>
+              <div class="numbox"><span class="unit">$</span><input id="targetNum" type="number" inputmode="numeric" min="0" max="5000" step="10" value="450"></div>
+            </div>
+            <input id="targetRange" type="range" min="100" max="1500" step="10" value="450" aria-label="目标月供滑杆">
+            <div class="scale"><span>$100</span><span>$1,500</span></div>
+          </div>
+          <div class="reverse-out">
+            <p style="margin:0;color:var(--muted);font-size:14px">大概可以看这个价位的车（车价估算）</p>
+            <div class="big" data-out="reversePrice">$0</div>
+            <p data-out="reverseNote"></p>
+          </div>
+        </section>
+      </div>
+
+      <section class="cta" aria-label="联系 Du">
+        <h2>想知道这个预算在温尼伯能买到什么车？</h2>
+        <p>把你的预算发给我，我按店里实际库存帮你对车型、算真实落地价。私信 <strong>Du</strong>，小红书搜 <strong>「温尼伯起亚小杜」</strong>（Jim Gauthier Kia）。</p>
+        <div class="actions">
+          <button type="button" id="copyBtn">复制我的预算，私信 Du</button>
+          <span class="copy-status" id="copyStatus" role="status"></span>
+        </div>
+        <textarea id="copyText" readonly aria-label="私信模板"></textarea>
+      </section>
+
+      <footer>
+        <p>本页面为预算估算工具，不构成车辆报价、贷款批准或利率承诺。实际利率与期限以金融机构审批为准；车辆价格、税费、doc / admin fee 及库存情况以 Jim Gauthier Kia 店内确认为准。</p>
+        <p>Du · Jim Gauthier Kia · 小红书：温尼伯起亚小杜</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var state = {
+          tax: "dealer",      // dealer | private | none
+          price: 20000,
+          down: 2000,
+          trade: 0,
+          years: 5,
+          apr: 6.99,
+          target: 450
+        };
+
+        var TAX = {
+          dealer:  { rate: 0.12, label: "估算税额（GST 5% + PST 7%）",
+                     note: "<strong>经销商购车：</strong>新车和二手车都收 GST 5% + PST 7%，合计 12%。下方落地价为含税估算，doc / admin fee 未包含，需到店确认。" },
+          private: { rate: 0.07, label: "估算税额（PST 7%）",
+                     note: "<strong>私人购买二手车：</strong>只收 PST 7%，上牌时缴纳。下方为含税估算，实际税额以 MPI 评估为准。" },
+          none:    { rate: 0,    label: "估算税额（不含税模式）",
+                     note: "<strong>不含税模式：</strong>只按车价本身估算月供。曼省实际购车需另加税费，切换上方选项可看含税落地价。" }
+        };
+
+        function money(n, cents) {
+          var opts = cents
+            ? { style: "currency", currency: "CAD", minimumFractionDigits: 2, maximumFractionDigits: 2 }
+            : { style: "currency", currency: "CAD", minimumFractionDigits: 0, maximumFractionDigits: 0 };
+          return n.toLocaleString("en-CA", opts).replace("CA$", "$");
+        }
+        function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+        function calc() {
+          var rate = TAX[state.tax].rate;
+          var taxable = state.tax === "dealer"
+            ? Math.max(state.price - state.trade, 0)
+            : state.price;
+          var tax = taxable * rate;
+          var cashTotal = state.price + tax;
+          var loan = Math.max(cashTotal - state.down - state.trade, 0);
+          var n = state.years * 12;
+          var r = state.apr / 100 / 12;
+          var monthly = loan <= 0 ? 0 : (r === 0 ? loan / n : loan * r / (1 - Math.pow(1 + r, -n)));
+          var totalRepay = monthly * n;
+          var totalInterest = Math.max(totalRepay - loan, 0);
+          var biweekly = monthly * 12 / 26;
+
+          // reverse: target monthly -> loan capacity -> affordable sticker price
+          var capacity = state.target <= 0 ? 0
+            : (r === 0 ? state.target * n : state.target * (1 - Math.pow(1 + r, -n)) / r);
+          var reversePrice;
+          if (state.tax === "dealer") {
+            reversePrice = (capacity + state.down + state.trade * (1 + rate)) / (1 + rate);
+          } else if (state.tax === "private") {
+            reversePrice = (capacity + state.down + state.trade) / (1 + rate);
+          } else {
+            reversePrice = capacity + state.down + state.trade;
+          }
+          reversePrice = Math.max(reversePrice, 0);
+
+          return {
+            tax: tax, cashTotal: cashTotal, loan: loan, n: n,
+            monthly: monthly, biweekly: biweekly,
+            totalRepay: totalRepay, totalInterest: totalInterest,
+            capacity: capacity, reversePrice: reversePrice
+          };
+        }
+
+        function breakdownHTML(c) {
+          function row(k, v, cls) {
+            return '<div class="row' + (cls ? " " + cls : "") + '"><span class="k">' + k +
+                   '</span><span class="v' + (cls === "neg" ? " neg" : "") + '">' + v + "</span></div>";
+          }
+          return row("车辆价格", money(state.price))
+            + row(TAX[state.tax].label, money(c.tax))
+            + row(state.tax === "none" ? "现金总价（不含税估算）" : "含税落地价估算", money(c.cashTotal), "total")
+            + row("减：首付", "− " + money(state.down), "neg")
+            + row("减：置换估值", "− " + money(state.trade), "neg")
+            + row("贷款金额", money(c.loan), "total")
+            + row("双周供（按月供换算）", money(c.biweekly, true))
+            + row("总利息（信贷总成本）", money(c.totalInterest))
+            + row("贷款总还款（" + c.n + " 期）", money(c.totalRepay), "total");
+        }
+
+        var last = null;
+
+        function render() {
+          var c = calc();
+          last = c;
+          var out = {
+            monthly: money(c.monthly, true),
+            biweekly: money(c.biweekly, true),
+            cashLabel: state.tax === "none" ? "现金总价（不含税估算）" : "含税现金总价（估算）",
+            cashTotal: money(c.cashTotal),
+            termLabel: state.years + " 年 · " + c.n + " 期",
+            aprLabel: state.apr.toFixed(2) + "%",
+            totalInterest: money(c.totalInterest),
+            reversePrice: money(c.reversePrice)
+          };
+          Object.keys(out).forEach(function (key) {
+            document.querySelectorAll('[data-out="' + key + '"]').forEach(function (el) {
+              el.textContent = out[key];
+            });
+          });
+
+          var html = breakdownHTML(c);
+          document.getElementById("breakdownDesktop").innerHTML = html;
+          document.getElementById("breakdownMobile").innerHTML = html;
+          document.getElementById("taxNote").innerHTML = TAX[state.tax].note;
+
+          var warn = document.querySelector('[data-out="warn"]');
+          if (state.down + state.trade > c.cashTotal && c.cashTotal > 0) {
+            warn.textContent = "首付加置换已经超过含税总价，不需要贷款，月供为 $0。";
+            warn.classList.add("show");
+          } else if (c.loan === 0) {
+            warn.textContent = "当前设置下贷款金额为 $0。";
+            warn.classList.add("show");
+          } else {
+            warn.textContent = "";
+            warn.classList.remove("show");
+          }
+
+          var taxWord = state.tax === "dealer" ? "经销商税费 12%"
+                      : state.tax === "private" ? "私卖 PST 7%" : "不含税";
+          document.querySelector('[data-out="reverseNote"]').textContent =
+            "按月供 " + money(state.target) + "、首付 " + money(state.down) +
+            "、置换 " + money(state.trade) + "、" + state.years + " 年、APR " +
+            state.apr.toFixed(2) + "%、" + taxWord + "估算，可贷约 " + money(c.capacity) +
+            "。doc / admin fee 未包含，需到店确认。";
+        }
+
+        /* ---------- input binding: slider + number pairs ---------- */
+        function bindPair(key, rangeId, numId, min, max) {
+          var range = document.getElementById(rangeId);
+          var num = document.getElementById(numId);
+          range.addEventListener("input", function () {
+            state[key] = parseFloat(range.value) || 0;
+            num.value = state[key];
+            render();
+          });
+          num.addEventListener("input", function () {
+            var v = parseFloat(num.value);
+            state[key] = isNaN(v) ? 0 : clamp(v, 0, max);
+            range.value = clamp(state[key], parseFloat(range.min), parseFloat(range.max));
+            render();
+          });
+          num.addEventListener("change", function () {
+            state[key] = clamp(state[key], min, max);
+            num.value = state[key];
+            range.value = clamp(state[key], parseFloat(range.min), parseFloat(range.max));
+            render();
+          });
+        }
+        bindPair("price", "priceRange", "priceNum", 0, 300000);
+        bindPair("down", "downRange", "downNum", 0, 200000);
+        bindPair("trade", "tradeRange", "tradeNum", 0, 200000);
+        bindPair("apr", "aprRange", "aprNum", 0, 30);
+        bindPair("target", "targetRange", "targetNum", 0, 5000);
+
+        /* ---------- segmented buttons ---------- */
+        document.querySelectorAll("[data-tax]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.tax = btn.getAttribute("data-tax");
+            document.querySelectorAll("[data-tax]").forEach(function (b) {
+              b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+            render();
+          });
+        });
+        document.querySelectorAll("[data-years]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.years = parseInt(btn.getAttribute("data-years"), 10);
+            document.querySelectorAll("[data-years]").forEach(function (b) {
+              b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+            render();
+          });
+        });
+
+        /* ---------- copy a DM template with the current numbers ---------- */
+        document.getElementById("copyBtn").addEventListener("click", function () {
+          var c = last || calc();
+          var taxWord = state.tax === "dealer" ? "经销商购车（含 GST+PST 估算）"
+                      : state.tax === "private" ? "私人购买二手车（含 PST 估算）" : "不含税估算";
+          var text = "你好 Du，我在温尼伯想买车，用你的预算计算器算了一下：\n"
+            + "· 预算车价：" + money(state.price) + "（" + taxWord + "，含税落地约 " + money(c.cashTotal) + "）\n"
+            + "· 首付：" + money(state.down) + (state.trade > 0 ? "，置换旧车估值：" + money(state.trade) : "") + "\n"
+            + "· 贷款：" + state.years + " 年，APR 按 " + state.apr.toFixed(2) + "% 估算，月供约 " + money(c.monthly, true) + "\n"
+            + "这个预算现在能买到什么车？麻烦帮我看看店里库存和真实落地价，谢谢！";
+          var status = document.getElementById("copyStatus");
+          var box = document.getElementById("copyText");
+          function fallback() {
+            box.value = text;
+            box.classList.add("show");
+            box.focus();
+            box.select();
+            status.textContent = "已生成在下方，长按复制后私信我即可。";
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              box.classList.remove("show");
+              status.textContent = "已复制，去小红书私信「温尼伯起亚小杜」粘贴即可。";
+            }, fallback);
+          } else {
+            fallback();
+          }
+        });
+
+        /* ---------- add to home screen ---------- */
+        var installCard = document.getElementById("installCard");
+        var installButton = document.getElementById("installButton");
+        var installHelp = document.getElementById("installHelp");
+        var installStatus = document.getElementById("installStatus");
+        var deferredInstallPrompt = null;
+
+        function isStandalone() {
+          return window.matchMedia("(display-mode: standalone)").matches
+            || window.navigator.standalone === true;
+        }
+
+        function installHelpHTML() {
+          var ua = navigator.userAgent || "";
+          var isIOS = /iPad|iPhone|iPod/.test(ua)
+            || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+          var isAndroid = /Android/i.test(ua);
+          var inAppBrowser = /MicroMessenger|WeChat|XiaoHongShu|Instagram|FBAN|FBAV/i.test(ua);
+          var intro = inAppBrowser
+            ? "<p><strong>你现在像是在 App 内打开：</strong>先点右上角菜单，选择「在浏览器打开」，再按下面步骤添加。</p>"
+            : "";
+          if (isIOS) {
+            return intro + "<ol>"
+              + "<li>用 <strong>Safari</strong> 打开这个页面。</li>"
+              + "<li>点 Safari 的<strong>「分享」</strong>按钮。</li>"
+              + "<li>下滑选择<strong>「添加到主屏幕」</strong>。</li>"
+              + "<li>点右上角<strong>「添加」</strong>，桌面会出现「买车预算」图标。</li>"
+              + "</ol>";
+          }
+          if (isAndroid) {
+            return intro + "<ol>"
+              + "<li>用 <strong>Chrome</strong> 打开这个页面。</li>"
+              + "<li>点右上角的<strong>菜单</strong>。</li>"
+              + "<li>选择<strong>「安装应用」</strong>或<strong>「添加到主屏幕」</strong>。</li>"
+              + "<li>确认添加，桌面会出现「买车预算」图标。</li>"
+              + "</ol>";
+          }
+          return intro + "<ol>"
+            + "<li>在 <strong>Chrome</strong> 或 <strong>Edge</strong> 中打开这个页面。</li>"
+            + "<li>点地址栏右侧的<strong>安装图标</strong>，或打开浏览器菜单。</li>"
+            + "<li>选择<strong>「安装应用」</strong>并确认。</li>"
+            + "</ol><p>也可以在手机浏览器打开这个页面，再点上方按钮查看手机添加步骤。</p>";
+        }
+
+        function showInstallHelp() {
+          installHelp.innerHTML = installHelpHTML();
+          installHelp.hidden = false;
+          installButton.setAttribute("aria-expanded", "true");
+        }
+
+        function hideInstallHelp() {
+          installHelp.hidden = true;
+          installButton.setAttribute("aria-expanded", "false");
+        }
+
+        if (isStandalone()) {
+          installCard.hidden = true;
+        }
+
+        window.addEventListener("beforeinstallprompt", function (event) {
+          event.preventDefault();
+          deferredInstallPrompt = event;
+          installButton.textContent = "立即添加到主屏幕";
+        });
+
+        window.addEventListener("appinstalled", function () {
+          deferredInstallPrompt = null;
+          installCard.hidden = true;
+        });
+
+        installButton.addEventListener("click", function () {
+          if (isStandalone()) {
+            installCard.hidden = true;
+            return;
+          }
+          if (deferredInstallPrompt) {
+            var promptEvent = deferredInstallPrompt;
+            deferredInstallPrompt = null;
+            hideInstallHelp();
+            installStatus.textContent = "";
+            promptEvent["prompt"]();
+            promptEvent.userChoice.then(function (choice) {
+              if (choice && choice.outcome === "accepted") {
+                installButton.textContent = "已添加到主屏幕";
+                installButton.disabled = true;
+                installStatus.textContent = "添加成功，以后点桌面图标就能打开。";
+              } else {
+                installButton.textContent = "添加到主屏幕";
+                showInstallHelp();
+              }
+            }).catch(function () {
+              installButton.textContent = "添加到主屏幕";
+              showInstallHelp();
+            });
+            return;
+          }
+          if (installHelp.hidden) {
+            showInstallHelp();
+          } else {
+            hideInstallHelp();
+          }
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
