@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#0d2b4d" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="选车测验" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<title>温尼伯选车测验</title>
+<style>
+  :root{
+    --bg:#eef3f8; --surface:#ffffff; --surface2:#e6eef6;
+    --ink:#10233b; --muted:#5a6d82; --line:#d3dfea;
+    --navy:#0d2b4d; --navy2:#123a66; --ice:#7fc4e8; --ice-soft:#dceef9;
+    --red:#d92b3a; --red-dark:#b81f2e; --gold:#f2b33d;
+    --ok:#177245; --shadow:0 14px 34px rgba(13,43,77,.13);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a1626; --surface:#12233a; --surface2:#182c47;
+      --ink:#eaf2fa; --muted:#a7bcd2; --line:#27405f;
+      --navy:#0d2b4d; --navy2:#1a4474; --ice:#8fd0f2; --ice-soft:#1c3a5c;
+      --red:#e8404f; --red-dark:#c92a38; --gold:#f2b33d;
+      --ok:#4cc38a; --shadow:0 14px 34px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    line-height:1.55;
+  }
+  button{font:inherit;cursor:pointer;min-height:44px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 40px}
+
+  /* ---------- hero ---------- */
+  .hero{
+    margin:14px 0 18px;border-radius:24px;overflow:hidden;color:#fff;
+    background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 62%,#1d5a8a 100%);
+    box-shadow:var(--shadow);position:relative;
+  }
+  .hero-inner{padding:26px 22px 0;position:relative;z-index:2}
+  .hero .tag{
+    display:inline-block;font-size:13px;font-weight:700;letter-spacing:.04em;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+    padding:4px 12px;border-radius:999px;
+  }
+  .hero h1{margin:14px 0 8px;font-size:clamp(28px,7vw,40px);line-height:1.2;font-weight:800}
+  .hero h1 .hl{color:var(--gold)}
+  .hero p{margin:0 0 18px;color:#cfe3f5;font-size:15px;max-width:34em}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:#cfe3f5;padding-bottom:20px}
+  .hero-meta b{color:#fff}
+  .hero-art{display:block;width:100%;height:auto}
+
+  /* ---------- install guide ---------- */
+  .install{
+    display:flex;gap:14px;align-items:flex-start;margin:0 0 16px;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px;
+  }
+  .install img{width:56px;height:56px;border-radius:14px;flex:none}
+  .install-body{flex:1;min-width:0}
+  .install h2{margin:0 0 4px;font-size:16.5px;font-weight:800}
+  .install p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+  .install p b{color:var(--ink)}
+  .install ol{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.7}
+  .install ol b{color:var(--ink)}
+  .install .warn{color:var(--red);font-weight:700}
+  .install-btn{
+    margin-top:12px;border:none;border-radius:12px;padding:12px 18px;
+    background:var(--red);color:#fff;font-size:15.5px;font-weight:800;width:100%;
+  }
+  .install-btn:active{background:var(--red-dark)}
+  .install-close{
+    flex:none;background:none;border:none;color:var(--muted);font-size:20px;
+    line-height:1;padding:6px;min-width:44px;min-height:44px;
+  }
+
+  /* ---------- progress ---------- */
+  .progress-row{display:flex;align-items:center;gap:12px;margin:4px 2px 14px}
+  .progress-track{flex:1;height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+  .progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--ice),var(--red));transition:width .35s ease}
+  .progress-text{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+
+  /* ---------- quiz card ---------- */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 18px}
+  .q-kicker{font-size:13px;font-weight:700;color:var(--red);margin:0 0 6px}
+  .q-title{margin:0 0 4px;font-size:clamp(21px,5.4vw,26px);line-height:1.3;font-weight:800}
+  .q-hint{margin:0 0 18px;color:var(--muted);font-size:14px}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .options.single{grid-template-columns:1fr}
+  .opt{
+    text-align:left;background:var(--surface);color:var(--ink);
+    border:2px solid var(--line);border-radius:16px;padding:16px 14px;
+    display:flex;flex-direction:column;gap:3px;min-height:76px;
+    transition:border-color .15s,background .15s,transform .1s;
+  }
+  .opt:hover{border-color:var(--ice)}
+  .opt:active{transform:scale(.985)}
+  .opt .opt-main{font-size:17px;font-weight:800;line-height:1.3}
+  .opt .opt-sub{font-size:13px;color:var(--muted);line-height:1.45}
+  .opt.selected{border-color:var(--red);background:var(--ice-soft)}
+  .opt.selected .opt-sub{color:var(--ink)}
+  .nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+  .btn-ghost{
+    background:none;border:none;color:var(--muted);font-weight:700;font-size:15px;
+    padding:10px 14px;border-radius:12px;min-width:44px;
+  }
+  .btn-ghost:disabled{opacity:.35;cursor:default}
+  .nav-note{font-size:13px;color:var(--muted)}
+
+  /* ---------- result ---------- */
+  .result-head{margin:2px 2px 14px}
+  .result-head h2{margin:0 0 4px;font-size:clamp(23px,6vw,30px);font-weight:800;line-height:1.25}
+  .result-head p{margin:0;color:var(--muted);font-size:14.5px}
+  .pick{border-radius:var(--radius);padding:20px 18px;margin-bottom:14px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+  .pick.main{background:linear-gradient(165deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;border:none}
+  .pick-label{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.06em;padding:3px 11px;border-radius:999px;margin-bottom:10px}
+  .pick.main .pick-label{background:var(--red);color:#fff}
+  .pick.alt .pick-label{background:var(--ice-soft);color:var(--navy2)}
+  @media (prefers-color-scheme: dark){ .pick.alt .pick-label{color:var(--ice)} }
+  .pick-name{margin:0;font-size:clamp(26px,7vw,34px);font-weight:800;line-height:1.2}
+  .pick-type{margin:4px 0 14px;font-size:14.5px;opacity:.85}
+  .specs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .spec{font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--surface2);color:var(--ink)}
+  .pick.main .spec{background:rgba(255,255,255,.15);color:#fff}
+  .reasons{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+  .reasons li{position:relative;padding-left:24px;font-size:15px;line-height:1.55}
+  .reasons li::before{
+    content:"";position:absolute;left:2px;top:9px;width:9px;height:9px;border-radius:50%;
+    background:var(--gold);
+  }
+  .pick.alt .reasons li::before{background:var(--red)}
+  .budget-note{margin:14px 0 0;font-size:13.5px;padding:11px 13px;border-radius:12px;background:rgba(255,255,255,.12);line-height:1.6}
+  .pick.alt .budget-note{background:var(--surface2)}
+
+  .answers{margin:18px 2px 0}
+  .answers h3{margin:0 0 10px;font-size:16px;font-weight:800}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:13.5px;padding:7px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+  .chip b{color:var(--red)}
+
+  .cta{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 18px}
+  .cta h3{margin:0 0 6px;font-size:18px;font-weight:800}
+  .cta p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+  .template{
+    white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.65;
+    background:var(--surface2);border-radius:14px;padding:15px 16px;margin:0 0 14px;
+    font-family:inherit;
+  }
+  .btn-primary{
+    width:100%;border:none;border-radius:14px;padding:15px 18px;
+    background:var(--red);color:#fff;font-size:17px;font-weight:800;
+  }
+  .btn-primary:active{background:var(--red-dark)}
+  .btn-primary.copied{background:var(--ok)}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .btn-secondary{
+    border:2px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:14px;padding:13px 10px;font-size:15.5px;font-weight:700;
+  }
+  .disclaimer{margin:18px 4px 0;font-size:13px;color:var(--muted);line-height:1.7}
+  footer{margin:26px 4px 0;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.8}
+  footer b{color:var(--ink)}
+  .hidden{display:none !important}
+  @media (max-width:420px){
+    .options{grid-template-columns:1fr}
+    .opt{min-height:64px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .progress-fill{transition:none}
+    .opt{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="tag">温尼伯冬天 · 选车别靠猜</span>
+      <h1>6 道题，测出<span class="hl">适合你的车</span></h1>
+      <p>几口人、预算多少、冬天怕不怕打滑——答完直接给你一台主推 + 一台备选，都是按温尼伯的冬天和路况挑的。</p>
+      <div class="hero-meta">
+        <span><b>Du</b> · Jim Gauthier Kia</span>
+        <span>小红书：<b>温尼伯起亚小杜</b></span>
+        <span>约 <b>1 分钟</b></span>
+      </div>
+    </div>
+    <svg class="hero-art" viewBox="0 0 760 120" preserveAspectRatio="none" aria-hidden="true">
+      <rect width="760" height="120" fill="rgba(255,255,255,0)"/>
+      <g fill="#ffffff" opacity="0.9">
+        <circle cx="60" cy="18" r="2.4"/><circle cx="150" cy="34" r="1.8"/><circle cx="260" cy="14" r="2.2"/>
+        <circle cx="380" cy="28" r="1.7"/><circle cx="500" cy="16" r="2.4"/><circle cx="620" cy="36" r="1.8"/>
+        <circle cx="710" cy="20" r="2.2"/><circle cx="320" cy="44" r="1.5"/><circle cx="560" cy="48" r="1.5"/>
+      </g>
+      <path d="M0 78 Q140 52 300 70 T760 62 V120 H0 Z" fill="#dceef9"/>
+      <path d="M0 96 Q220 76 440 90 T760 86 V120 H0 Z" fill="#ffffff"/>
+      <g fill="#0d2b4d" opacity="0.8">
+        <path d="M96 92 l14-34 14 34z"/><path d="M104 92 l6-14 6 14z" fill="#dceef9" opacity="0.55"/>
+        <path d="M636 90 l15-38 15 38z"/><path d="M645 90 l6-15 6 15z" fill="#dceef9" opacity="0.55"/>
+      </g>
+      <g>
+        <path d="M300 92 q6-16 30-19 l18-14 q4-3 12-3 h52 q8 0 14 5 l16 12 q26 3 30 19 q1 6-6 6 h-10 a15 15 0 0 0-30 0 h-66 a15 15 0 0 0-30 0 h-24 q-7 0-6-6z" fill="#d92b3a"/>
+        <path d="M356 58 h48 l14 12 h-76z" fill="#bfe0f4"/>
+        <circle cx="345" cy="98" r="12" fill="#10233b"/><circle cx="345" cy="98" r="5" fill="#dceef9"/>
+        <circle cx="441" cy="98" r="12" fill="#10233b"/><circle cx="441" cy="98" r="5" fill="#dceef9"/>
+      </g>
+    </svg>
+  </header>
+
+  <!-- install guide (filled by script; hidden when already on home screen) -->
+  <section class="install hidden" id="installCard">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAABHNUlEQVR4nO1ddZidxdU/Z+bV66txD8QgSCBFQ9HiUNylFApFilPaQilQrEgJXwVKWygOxaG4BKdAIJCQhLhs1uXa6zPn++O9u9lsNsluVkP399znIdx977wjvzlz5pwzZzA+5TAYwAA2F6yvKzCALRsDBBpAlzBAoAF0CQoA9nUdBrAFY0ACDaBLGCDQALoEZWAFG0BXMCCBBtAlDCjRA+gSBiTQALqEAQINoEvojwRCRMSBhXXLgAL9aaiIiAikFJwxxhgR9XWNBrAJ9BsJhCiJVEX5119u3HXnqZ7n+77/vyaH2m0vIjLWb4ZpPfSbmhFxxizbeXPWJ3fdePkzD905bEi514sc4pxz3iO9wRjjjDG2sYYggpTSth0pJa7zPbqel8tb/XYudWeXMcYY23z1hTHm2k4mm99qeGr/6ROmT9vWsZzemXxE1NSUbmrK9kThubyVzuZt291QzyCi6/rDhw16+l93lhSnvECETzJEx3HHjBy2+w92sG2nf3Ko2+xAUkrLthGRc6ZrWsfVl5BzQkgpZSQWff/DL574zyeO67357qfRWFRK2dOWKgJAgAvOOcnz/IeffJlzvv4znDMpZWdVMoZoO+6pxx16yH7Tb/vTY3O++c40dSnbKYUrSjqTf/K51y3b4YwBACIGgSwuSj7w5xsmjis/9qzr3p71aazQIf0ISncVxBm74VfnbzVu2G9u/MuKVZWapnaEQ4iYt5wgCOKxKBEoilLbkD77F9cTgK6piqJspBBE7LqWzTlvasqccvyht1x9pgSoqW18/j/vJJNxIUThLYBCimw6G4lFNl6f9avn+cGQwWW/vercEQkOXD/+zKsAGIBo8yQRKIxns/mHH38pGosyxoAQEJCh5wVrqmqLkpF0OsvaY3afgyFCFz+cM8u2p20/6YIzD/nxjO1PO+FQx7I533TJjKHrurtNn3rSMQdLKRABgDRNicUi8VhEURQA2sjPXc8jkl2sPACpKq+sqqnN+FX1dnVNnarylvcyhoEMUsn4zD9cPXhQqe/7jGGnSm5obHrlzQ9WNeZefv19xhCx/RYBEuesqCjBOTKGkgQRKQq3bftnF99w0LG/+PLrBRFTl7Kr7e32TzdIICIyDX3+d8v+8/aX48YMfeWNDzRTX3+mIgJjXErR8hfG0HXcY484YL+9pr/02iwiYgwp3MpvClLS2FHDGhrTecvuip4kpYxEzA8++fLo068QgViwaKlpGq2WCUJAIpnN58PB6xQQQQh51XV/vG1msrKqLhIxNr4ACSkR0XHcRDzmep7rerqh246Ts6xo1JCSOluBXgAmph7VDaUgeH6gKNzQ9HQ2axoGUWvdhRDRD4SVt6LRiKLwFoZIKeOxqGnq1TX1rb9v+RVnTBK11hsQgYiEkM8+dOef//7kC6+8m0jEu6YZECKzHQcBDUNft+YFEuQyuWg8qiiciDqlkyECEQRBoKqbXtMZQ8t2pu8w5a6bLl2yrPLiX92Wy9uhTtZvTWLds8chAk1VEdB2nIhptOllROb7ory0+NyfHJtKJYJg7VTmnGey+cqqOkVR2nQRIgsC0dCQyeXt1hsQIgiNI+dccuP7n3wZjUa6rFciEUVM0ywIznX4QQSMsaKSouYadk4IhI3qCHsAAJF5tnfQ/nvuMGbQwftsP2nrcbbjdouqF4Ix1mKq4Jx3yw6325TosJGc8/V3GYyh47qTth5z5zVnz1uw9KPqrxNaRAgZ/kpROABv00eI6PtBcVHyigtP+e/s+W/O+q9p6tSqZMawurZe4by7NrebWFxEW823U+ggA6SUZtR86PGXJowfvmhpxew530YjZndtuxAxl7ekkPF4VAiZyWY4Z9GI2dViu2UJ2ySIgHMcVF5aWVXbkec5Y43p7D23XHnucfusaPQOPPaCijVVuq6tu5Z129TsPwgth0JIIjJ0rbvMYIjoud4uO09NpeKvvvmhaRjn//S4xctWP/viW7rRjsLacXSbBNo4EEFIWr5yja6pHfsBMMaWLF+dI1i2Yk0ubzHeRkPqv2pBV0BEuq4hIABIIuiONiKilFLTtZm3XjV+SHzCjDNi0cj1Pz/m4++qnv/Pu10svPecqQjQYkYLHaUbYYCQFI1F7vvXs7O/nr9idXVTOqvrGhH1Wm37EERA0Nwz3dFeAmCce653558fLi8tTmdy9Y2Z4y+9s6KyRna5SzGx3dFdr2LnXomYt2xF4Zs0WCNA3nY0VVXVTljwBrAh5PO2kDIeiyBiNpdXFKV5x7P56KUlrAWIaNvO7tO3r66tX7aiwjT0jTgICCAWjXTQMrTpVwNsoRzsrprH49HQKgEAqWScaBNbh46gV73xjLFc3v7hHjs9/9CND/7pd8VFSSkF26gIlVISEQJwBgoDhcHmucwRQBAAgMKAYae9a2EFOOuQvF//GYaFmm9e5SUVStioR78D5UgZsgcAQudj+O+ulNrLQfXIOU+nc9V1ucqqOscJMg6PGahxEO3pi4XuJvAlpC0EQiAApITZ6QkpCWI65VxsyDHGyVBJ6fBYIkAgIW8xQIropCsQjgJnQAStrRah2dAN0FSpeaQAESwPPR+BEQDEdNoQDxAAEBCgjSVE5ZR1me8jcjI7U/MOtQ5RSrnZ4XuY2O6Y7qzOJt+HaNvOiGGDG9J5HXI/nADvfKdWZ3jUkBoH0UqgSoK8iwQIEiYNDa7cL1eVYWkHqzL82TlGpxrLEPIePn5m4+gS8dwc46Nl2uJa3pBfK/vCYB0piSEQrENlhpB3ca+t3ROm2bO+02ct1lY28qRJkiDrMIWRqVELH4QEhcOQhFhQraRMCiWH7eG+E9xpo/ylddzx8aOlWtZFjtBmh04EngApEZEMdW1XEMHjP2nkDF6bry+oUuZVqg0Wcuy25djzfF3XHdc19E7EULSAAcL6H8aRKwxDWd+tHwKKRIzKmtogcDO+cfLO+dm/rr3ukGxUp6yLnIcbeLB8/N0h2afPbjxvz/xu472RxcEZu1q/PDD7+0OzKidPADJgDBjb9BsZAyvAyUOC/Se62w3zrz8i89iZjYdt4/oSw58jQ9txLdvlClo+BhLCajRXGAydvlipTRkc/Oucxg8vrf/FD/PpLDtxJ/tvpzRNG+VjyDkAQHAFXrV/7oMr6o6f5uQ8VBRQFfAE7jHeu/649MNnNB48xfEkIIIAaLTY2o/Nmpr4eXtaT5/TkDCp0WJh6+wAJw8N9p3g7j/RvfPY9BX754YXB4FE7EDDN90znOUt+8RjfvTBczN3mz7Vsm3G2+fDRj7tKNGIYFmO54uIqXXQBt8pSCJVVRmC49KlzyT/e0Xtbw/PHLejfcbDqdmr1LhBkkDhsNsYb5cJ7o+n2a9+bfzto0hdlpkqVaT5k7MNRGAIOReJIG60XiyQIdC6FiKFgefjMdvbcVPWZHhxVF78dOLR/0ZK4jKQwBnatjNxq9Gayj/7atn0rVhVGlc38ZRJgQQAIACFQcbGcx5PvXNhfUlU/vGE9He1isbpp/tlj93O/nylavvIECSBymGPsR5j9PhPGi54MvmnN2N6hMjFrItBDnM2u3tWtNFipkqjisUv90+3VJMIFAYHT3GKYvKjy+oueTrx+gIjqknfZ0ds6+gqVad5WVw89rn50QK9tFi6QTdoHoggpCwvLR47clAqGRebpVC31YEYQ8t299lz+hEH7v6HPz1WVVPXExwiAkEQN2BRtXrPrNivDsiOLwueOqvxh3eXVmcZR0gZVBwhO8dsH896rKg8JqIaAYDOqTRKDTY2WezEnSxJ+PinkaKEFBIQwfN81yfkaosBFwFyEoqi8tgdHNtlSVPOXqX++0tTVSHrMGTMtewdtp/y5P2/l4xdf81vr9vpVRtipz2Y/GqllowWVBEhIWnCNxXqi3ONM3axAODAye7XFWpgMV/gbW/Gl9QpMZ08ASlTPnpG4/Bi8dxX5mvzjVN3t/Merm7kMZ04AmdQZBJnyBnU5fmTX5oqK2yxBAEC7DjCN1QwOA1NSgTwBCtPyqO3ty2XlUblFc8lT5tu/3eF9m2VGtdlILtKISEoHov+5Z//fvY/s1ZXVMWiUSk75yqG9bfxRKBwfvXFZ86YPKyqNv27W+8tKta76AnaEIQEU6cHPo2cvWteV2lkSXD2btavXoybKowsDgYlhKHC3z+OrFmulUx2Qn1CENTkeLaRTxzj3X10JmHImEb3fxRNRcl1/VEjR1xzwRGvvPzCnHlLTUOTRBwh7eCBk9ytyoOGPCuNy4+X6WNKZFEkFD88nXX3nRobHq3PZPMPn1oF9RIM/7Mra3/x7+S//htlSBiqxgAqh4c+Mw/dxiGAf30c3Wm0pzAggFVNypJaBQjAg3hSEoGi0po0q8/xe0+oNWPijlcTeTfUj0EQEgFDsDx8ea5BLoPQ98/JjMgbDwXTlE/Njvz1rXhZSVCb5SfvlB9fKgDhP/P0O19KjC0RD57WuPvt5Y7PDLUgI7uC0JO4clWlvlkKEKxPIEQIhPjjvY+uOmTGE8+9YXafM299EIGh0tJa5c3v9FN2skngVmU+Z+AGMGWIHzeICEYWi5tObhxeHBCAJIjrdMsRmbTFjt7BLk0J6eHfzmoYVSx+/0bKsZtOOObQkw6esp/59PujbYW7LfbcPcd5loemStVpPjwV3P7jdEsFiCCQb79970eMAhA2sJSQZKjw46nOGwuMiibGGNgeGgrFDfp0ubbLHWWOj4NicsoQP/CQIyHQPcc1lcfl+4u1yjSXEoBAU0Dl1GDhEA3/+Ulk360dZGvV3nAJTpp0+SHpnIcLa5R5lYrtY9wgIPAlckMGElMR+bPd8ozBsnp+0b9TelTOnBU9a7f8kz+tP/mB4oyDSZMC0Q3a9GazB9YnkJRk6NpLr3/w/Cvv6ZrawcjUzQcBZ/T81+ZJ02wh4Zk5JkcICHYc7rOIfOz96AvfGFGdvOYqBBK+q+Z5H298NW77yJAUBg0WU1BEIrF/PfLUoCLz2VdHv/72GsM0EMi2cd8pzoGTHctlxTFx5zuJa59LAAcIEDCMtABdIVGIvC4CICmlJEDGYjohQlFE7lgiFlQrNVluqlSdZYHAS/bJuUFhjyEkbF0eHDDN3m9r5zcvJcKVhQgIgDNgCAmj/Y23JDh2R3vrUd7ilepPHi6qSHNTJSBoshgBNNl44Yz89qO8rM3OfjS1op4Xx+R31eof34798sjMf8z6nz+R+mqVGjelyklI7MogdcmZun44BBFFI2YYtyUl9ehhAAkQN+k/3xqTfz8optOCasVQAQD2neBW1ihXPJ+sqFcgwCmjvcv3yTEEx8e/fxLN5RkowBkID4GRqoKpSq4qVbUNP7/yVk3lRQmDSDIGQsKle+c1Dj6n6gx/8NNIIk6X75slgpWN3AlwXqW6uFaJ6owIGMOmpsxPT/3x7tOnnn3xjSqP+kRewG4/smFoSrwyz7j73di3a9Q9tnIjKs2tVJlCBAwQLQ+FC5+v1B75PHrlfjkAgFaHa8P4pfDfCIVjtwRgKGR5KHx8Ynbk/W/M3bd1NIWAIOMiBGxMuX/ZfjlB8PMnUm8tNEpi0hcsZtCf3o8dvZ2z61j3jQvqbn87dt+H0YacEjWkwol6dqzaRztTIwyTkDL0XfZsjRDB8VlxlM7YzVrZyANCx8fpo7xJQ/1zHy2qyfKhxSKaECVR2fJ8eZxSCTk4ITUOMya6Y8oER1A5EoCmqkWpeCRiSgLGMOOwPcZ5+01wmiwWN+VTs80ltWpUozN+YF17eOb+Uxuv3j+rMpCEzW5vMgzj0y/mPfzv1xRVkwSqArU5fukzqbKo/Oke+TcuqBtRLPca79XkuO2vtWczBM5A5dBxC6ckMFSK68QJ3ACZCgmDdA5AkHGYdNlNh2dGDvLPebj44c+jpXESEhFBV2B1tXrpc0kpUVPoliPS715U98sfZcviUshNhH700AHFPjtY2MJMBPj9IelfHtb05gV1kwf5ns2O2d4+99GiFz6LIkJdnuVtlnNQSBASiCDjYNZhVU28NCYeP6P+kdMbymKywWK8OdR1bcwQwQUzcionzqjJYv/4JKqpJAgaLcxkmQzgmTnmZ0v0iEaSgAAa8sBVbfGyle988Hm4dgsJRRH5wVL9idkR12ODi8TZu+d2H+t9uUpV+Nr6h00Ja7g+GGNtRg4BpMSoRlFdAkGDxaSEkqjUOAHgvEr1tL2zR+1oHz6z7B8fxGK6zLvoCrR9tDy4/qimz1Zqlz2TSsRkTZpPHeGdsUs+rlO4j9twb6PretlcvtslQm87UwGAIdg+Thrk33xY2pNoKLTrGK+pTpk8xP/g0prD/1r6zBxTUejQnfNEkPOY7eGkQX7CJGCUdnCnkV7eZbpCNxySGVIeDCkLZl9Vffw/iz9ephtqIWiRM8g4OGO8e/AUp9HixXHx0CfRbyrVlEmIBbcaQ4gbpBqSISGilHDJ3rnHv4jU+XpRQnODgn2ZABROj34ROWVnqynHLA8nDfI/X6Udvb3dJubCl0jrjyJi3rLzltfGQyYIUiZFVCKBjRYDgJKo4Ao15dmPJjnbD/P3uatscZ2yzUgvEIXzD1kHz9szf/VRTWf8wDr2HyW3vxa//NDM67PNI+8vJQJTpfYOnIVVQM/zth43srys+MNP53SvXtsHBJIEmkIrGpWLnylijLIO++vxjQdOdnIO3j0rNq9S3X6Ef9au+YzFYjodONlROSHAc18bjRY/bBv7xXPqLR9fn28sqlXmVcWFhOKo3GZI8MFSPSwfAQKBQuJl++QUDpxRTZpf/2oisFldQJyTDLmBkHfRz/AGgsBmVx6SufXYxqO2s898pHhRjVIUKYyHkBDV6MMl+t73lFWn+dE7WJKgol7ReWGTFzISAAIBbSKqwzjAH0zbZvfxwnfeQzSbvydBWBSRpkpeAI0WQwblsQIB6nP8qPuTiHTfCY0pk9ygsEQKCaUxOWt2pDgqfrpr/uyHi32Jsxbpro+hVWJDYAxt252+45Tdpm/3zvufd2XPtT4205nKEAGh3UOWHQECBAJWNCihpykQBXf389+YVVnlgyX8tfkm+TiyzN9rq2oECCRc8VzRyka+13gnZUKjxc59org+y5gCQCAJOKO4QeG5F0mgKfDC6XUHb2PXZngqIiua+O5jvf0nuEIC5xTXiQj8ALcf7p+2d05TaFhSXHdoGlzcfZIz56qqkx4sfWW+EWk1pzmDj5fpXoCn7GTNXq2Bx0LSEAACKowAwQ1QrnWLhT4S9Fzv5l+fb+bn2p+8pkSi4YqHgCJg5XHJFUrneEWTQoINTkgE0BWIGzLjsphG5z5RHEiIaOQF6PhoqOQGiEi+wBnj3e1Ger96uggYRSNSbNSoKAQlEvHHnn3jsWfeiEQim2Et3Ag2RwIxho7rEYFpaJvPIQRdJYYQ+oZCpEzSFNIUMlTKuTiqRERU4kjVeZ73sDxW6CeGUBSRvgSVg5QQSFCbHbEEgAy8AB74NDq2JJg8zLcc9u5ifduhvsJIEigMDEUSgZSQMOTkwb6hEhHc8J8kAQQCUhGK6W0HBBkwhN3GuhOH+f/4JNbyPREonDQOAGD5KMKTW1SoCREpqnL3A0/vPMLay9CDwoEScAIcWxZcvX+GIZgq3f7jxrTNpg710xYDgKsPyuw8yjv9oZJ6i6mMiiLytsPTF/47VZ3lEY2EBI70x6MaRxWLdxbpHy3Vn55jrklzlW8i/JX3TJaBTmdpZQwtyxk3ZoSi8AWLlkcjxmZziJo/LRBU+EYCeAKHJISuECLMr1ars2x4SlCrJwUBStAUGpkQS+oUpZWljjF4ek7kvSX6nUc1zV2j3vpKEpRC0apG+01w4obQNXp9gXHj00UQkyAL2wlEoAAUjeLhGZBW+ywnwEOm2MBpzhoVms8gEYGmgKESEGRdJpsDREPfqiQyIsYTz725ZnxwwMmml5fQbNSut9jFzxTddkRT2sarX0xpClWm+YnTrN8f2pTNs2/WqPcc23jLG4k5a9Ql9UpxVLx4bu0PZw4KBAjCocmgOCIZwmHb2Z7Ap+dEAJvNWr2OzrEyzCMxesSQp/9xy3MP3jZp/Gjb8TaYdAI23woQrkRTh/qhtvv2d7ospKxovUaA7eNWZcFxO1h5b52NDgGURKXl408eKb57VrwoKUpisjQui+KyPCZZs3oc1UhJyEFxWRKXxVFZFhNxXY4sDTQOgVwbvYUIgYRURB65rd3UxJc38JZjSIEEXaGoTgDQkGfUvBfjLdUkisciEVNvLR/Cf7063/jRn8tOeahkToX6bZW6vFbNe4gMNE53z4qvbuLPn1c7NCl8l70419x2K/e2w5tsHz0BY0tESVQSwdJq9axHi5c3cK3tsajeQ6fDAhCZ54s11XW1dU2BkBsK+EBkksD3BetIyMVaWjSrCIQRDWaMcwlpdRN/9uuorkNrDYMz1BQQgk0f6Q+KS5At70WGyBAFoa5gwqCIBgAoae2npRBq/kYQImDW5QmDXjmv9qZDm7yA2T5jiAAoJEvnlN3GeJOH+4vr1Lq8AhzD/ZauQFGEYpoECdVZrjAsjkpuSstb2ygpW5+sLdSTMyiPy7zHqrMK55h1OBAWRQgAfIlxA15fYA4p9f98TCNH+HqN5jTy06bnD5jo+nm+3TBP5RDV6MW5ZsbhSTPsmb75dE4HIiJF5TW1DXPnL162smregiXFxUmxnvUDET3f1zWtKJmoqq03O3nyiDNKW2yfrd0dRnjI4K5348sblISxNniaABot1pBj4OGBk+yVjQoFyBACAMdbR5SHxj5qHjpBAK1CH32J0kNLxUAWVpa/n9Qweag/eYi/7VD/3CeKK9KKwmlYMoAk/Gy3HHBa0cDzHmJYLoMvV6sqp5KoDDz25WqtPs9ueSNZk2MvzTNjmvQClO2deiCCRosDQESjwQkxPCX2neA0WSyqyVAZ9wUsrlMaatWDtrWP2sl6b5HeZLPBKXHitPzLsyPbD/MRKW2zR7+IaJzaNT71GjpHIMaYZTtTJow577h9Pp5Xcf/Dz6/vakVEIUQ8Epl582XbbzPm8uv+8urbH4ex8aGNe6MZWwARBAEiXLlvOlYUPPBO4k/vx1Om9AUAQLhGxDV582GNDRZLmrTraHdYUkwe4S2uVcaVBdcdlGbYvjqJEPqnKJT/to9HbGuNL/V1BUL1uTwupo/yqtOcCPYc5z71k7of/72sopFPHuxftk9mh2E+eFiX556PCVP+e07kvaX65yu0U3bOxw2ZddglP8wqnG5+OQkqmRolDFkalUwlP8BWVlOSBLpKF03PbjvE26o8GFkUjBnsz1+t/fiv5b/YNwMIjo+BwNocq8jwoqQ4Y+fcS3PNmhwflBQTy/1UkRhXGoBKr3xhfr5KT5lySyKQlNLQte+WrDz1iplrqmqFEIrC2xwZCMXPxK1G7ztjaorB/jN2fvHV91gcbdtzPN/U1dYBRqFfOvQkCAm+ACJoyPH/O65hv+3s/3s1edULKV0JVVIIJHIsnE8/a9c8QwKCRpttM945ZIr9hzcSDXl265uJDYV7hnqVodB2Q+siGukKfbxMv3tWPIwdQ6BAYs7DUPWREhQGWQcjGr0w1/xgqf7OBdWTRwhTJUBQGFRnWFWGBxJ3HumRTh98qyPSrMuqnvxv7NcvpZY3cMdnt72VWFirfLVaO2iK3bw1Q84g5+DxO+R3m+R4eaYZ8qGPYhc8VZzJ8yEJAQR5D50AbB+rs3xbCZMG+UlDNuSZRADAMcXBuJLAc9jfPo6FPdC32JyDhVxRnnrxLVVRCufV1y1BEhmG8e13y26++/Edp46/96HnYrFo3nK3mzL+t5eeftVN9y1asjI8zaMwcgP0PMY5ME6JCA1OSCnYX0+o32eifeK95U/PicR0CmetqkKjzd9ZZJy5e05XKFRfhARTpU+/NV+Zb0ZMcgSbV8U31KXhEhZVyRcIAAyhJscXrNYjsYIVDgEYrqPqahwQIWlSvcUX1qqTh3s7DvdKY9LxUVOBiAyVdhvtIsBrC8yHPovtOc49bufc1KHekfeXL29Qbng9qXIICFmrSnCGdoB3vJPcdYzrC7zuueLb3kpENErEZVlMAkCTzSyfScAmmwUSdBUAsclReFK8tsAYmhIlZcEzH8feX2qkIjIQ0LeHLTfTEr32VNEGas85n3n/k0IQgCxKJdyspShKIh5ROA9FCBHU5/jwInHLYQ37TbGenB19c6Fx7/EN5++ZfW+JMfHG4dJiSlTmXAjTLjIERLjwmeIHP4sVRyQAEIDjY1WWz63UAh8TUQEAprbh9RFAEJja2iw7KifUKaJtMDKLmsUGATo+UsC2Lvd3Ge3951uzWBX1Fj90sjVlhLe6Sn35W7Mhy+/7KH71/umJ5cHMoxuOvL88ZpDCwBPYuviAIGHQu0v02av0u2bFH/ksVp4QvsCYLockBABUZ7nlM0RwA1CKxDcLzLo8u+Bx7d9flT49J3nzoQ3Sg9veSRBgk8UNre1hhF7GZhJofcW5DRhjpqHrmjpy+JC5C5ZEI8aX3yzc+9hLNEUxDV0IUhicu0f28n0y48r9pjy76Y3knCXGkKT43ZGNQ+JiymB/XqW6sEatyvKMg7bPfAGSQBIurFHD6ESGoHIyVNp5pFMalZ+t1PMebtws0eawOTV/swkVnwCBFA6SQOO062jnxbkmACiMzt8zq5ry5qeSS+vUeFQ89Hn0p7tmTZV2G+NuN8xbk+YKp4YMXyceiMKoPTz6n2U1OW5oVJPl4LDp2+eHJQOSsLhOERLiOt3+TnJ+nfrCnIip0rTpe74xZ6kQjUdsaz/6SfzTJcbYQf4FMzK3v5WszbHWgeG9jB70hfl+cOs1559w2O4XXfvXR595LZmIa7KQ0iW0p12wZ3ZcaSACnPleYk6FVl7m3/BaKuOw249omDDSPdpngY+eQDcAX6CQGO6FGRJrSZKHoDKJTPnNy8kPl3ValndwaxiGhiUNSQQScFhSaCrVZpSL90kfsFP+3teSf/s4ljQlQ1hUq364TD96l5yX5YGEnUZ4p03PDU+J0qjIOwwRpCwEgTCE+jxTGR29nTV5sL+6iZ80LS8kItHbi4wgx9Mkv1quf/WdCWqAOj/huKMWVjyakBUNlvKzJ0qA4LoDm07dM7P7aPeMR0sX1SpxfYPO1B5FzxEIAdE0DJ2jrmmFtaC5hQqDjMN+8njprPMrljca98xKxA3yBKZM+cdZic9W6pf+MDNjnFMSFRFOEa2Vmt5sA4TCjgwVQ/5j7k4z365NxryO8QeFhDBuUFNaStxIMyCQkDRoWFLYHsZNiQheo3LGvum7jm6466Wiq19MRTQIuaUr9Md3k4ZOHy42vq3Svl6Ds5YYL55TMywpfIF5D1enucYL1naVgyR86ztzq7Lgj8c25PIsosuvVmuDYvIfP61xfeQMGJIkFJLSb5137iQ27UcBAN1wUNP4Qf7hUy0nw6ePcz66uPLgewd9uVo31c12Cmw+MDntpB4pF9H3g2jUnDBu5OdfzdfWy+qiMKhvkHed4i6qcP78YWlJTATNxz2zDhLA5MH+rqPcyYO9oUmRNKSutD3QSQAcwRXsp0+U12RI5W0PdLatUqhEazT78oohxQIkXPJMycxZiVRkYzvhcO/GGbx3YeU2o13w8Ii/DRqZCs7fK3Pty0VPfRVNmhKbDQeI4PjoC0SkiEa6ArVpfu6emb+cXpNpVK79T9GfPoi3FhUI4Aq0Pfz6qoptR7lLq7QzHiltsPhOI13Xb735BwrdKT4IwpgmPYEZhyGSkGiqNL9arUgrKusDc3RPEQgKBiHpuG40Yrax/XDO0pncSUf/6PeXnHTlzfc/9fIHyUS0Ra8KHd2Wh06AQMA5KIw2dKCdAFQmGcNNdh4CSACV05nTc5zBpyv02au1jggthmD5+INR7tE75t9dYL6+0PjxVOvNhWZVhhdHpVxXhWKsUM/CSaMAtyrzdxvrvL/YWFijRtczqTIEIeGo7SyG9Mr8SEO+EMZfYE3r2lNh4Q4DuAveEgQpwVRJ66P8JUpP7gFJUVhcjayf3zT8X0NXIxEDuNaS/DZEOEEjGkV1QiAibONzXe89SB3bzDKAQOKd7yZDdTiy4S3bOsUDRDT670r9vcWGqlBMo0e+iMV0WRIriK7Wr6Zm00z4pa7Skjp1zhrNVMOAk7b1DBWshz+PCokxXUZ1Cl/XkYq1QEroYA90OzC1U09JoE0iCERpSaquvlFR1N5MvRKe35W0iSWvDVizzVMQcATZng1PEiEAFURFYTwRC89v5HWh0JXdk5GsV9GXV14qilJXn1ZVrbO5c7uIzdvxtmaAaG+YGaJtOw//5be5vH32pbck4oVrCYgg2BQt+tYd0RX0QUhra3yfUo8RAGP42ZfzbcflvJAtZZPJ/LZ0YGqnk/u6Dt8rZHMWIsZjZngoyrIdhfMeP5/Zd+ipYz2cMR7eK/E/hlQilohHQ7a4rrfTdhNHDBvkOO7GE7FtBjhve1qoT9AjWVqllPm8RQSGrn2fFqmOQDQnXE9n88cdvs/dN/x8ZUXDyedfv6qiunvlUFMmryrc7HKWzC6imymMAETEOf/t5Wf9+ZbLilOJoPn6tP8tIEopRw0fxBUYNqS4pCgRiO7sByHEEQfuuePUiXYPyLZOoZuVaMZZJpM7eN9dLz7jIB1g8bLVt/3pkZLiVA8liOm3kFIahv6Px16eOmncS29+PPvrhVFzE1f1dBCcs6Z07uyTD7v112dU1zvH/ezahYtXbl52um5BN0sgKcnUtW8XLv9ozvK5qxo+/Oyb5vtv/ucgpfzJiYcevvf2DNH1fOw2fQUJSNNUDqCpisL7Lp4eALrdDkREqqpWVtefcv71mqrWN6RNw+iFayv7FThnjU3Zm3997vmn7D/r80UV1XXN2k83dIIQMh6NPvjkq+lMvqKqbu6CZRHDkNRnPYypnU/t/kIRw+tCVIV3+qLRLR8M0bLdvffYcfiQsgcef0VReU8sMZmspSg8GuljJbq7CdQcbhEqjNSSbeB7wCIEIGi5vVtKauvvbP0sQ8tyAiGS8SgB0EYf3uRL1/Zhq39wxghAChk+wzlrjhHt1d7u9MnUDgGbrwvBtd98D4AMLMcFQAQywrNKG2gXEUWjRiiJAZqbv1mdgAxD1q6NAkUAgEJS1eaSGzM5zlgsam6kVj2BvrdEbSlgjNmOt8/uOz5z77W7TJviOB7baACtlLTJwN9NAhGDQDSlc+lMvnAepb1nfF9cdNYxxx62t227vWxd7I6E1f8bn/Ai99OOOfCgH0w68cf7N2+seviNQsajkduu+fkV553YvDC1fSxUgY740R577bK9XziE1nufPnambkGQkjRNufXPj66pqr7/8VdNQ++5/LUhGOPZdPacUw678IR9HICvFyx77Z1PW0fehUAEztmx51wrpYzFIl0Xe53CAIE6CiLSNW3hklWXXn9v1NRb+yVadgwMsRt3neEbv/xm0ZKaXF1jdsmy1brWTh4yIuCMeV7QOgip14Cp6af18iu3aIQ3kYswBWnzN34QAIGqKI7nde+OHRFtxx0xtNxxvbqG9EYKX7vt7V20k+Z3ABtHuP1Zm8WXKBoxbr76Z+PHDLni+nu/WbC0K3m32oAxjEbMyur68JzdJjP59v5oDuzCugTGmGW7204cd8xBO+82cfiRB+1p2S5u4nhjJ5DL274f6LqqKLwlQq0/RHG0oB9VZUuElDJi6l/NW/TgM++/OXvxE8+/HY10p3K9y45TUsmYH4jmfOWYt+xc3uoFSYOIvAMXLGLRD07v6ar0TzCGANj1wUaEIJBBEDDOScpuyYHKGLMdd/TwwZ+9cMcVtzz01389X1yUlFK6rjdtuwmqonwy+1u9J6McEdH1fMfxEvHIJp4s+sEZPVSJ/oww2FQIEY9FOzgMYYK9dh9GBIQw1Ur7D2wGCIgztsu0KQsWraipb9IUJRDCNPQPXvi/WET7wSEXNDRmeihYDxEd19tqzPAdthn/7Cvvb3zF3MxtvJRERIzhlqiDI6Jtu3tMn1pSlHjh9Q87kkAtPGhLQFp7t6fR2pveu2//BSgEvf7uZ2FUpyTinOUt576HXzR0rSmda9GKuheIICXpmjrzhgtnTB5mGsZ9D79YlIpvKKKr01ccIkPH8yaMH/HUfddFI4YIM7z0qvGzqx9k6AX++DHDdth2q0CITd7sGV6BVV6WGjKoJBCi1yy9yCCZiKqqQlBIR8EVftd9T918zyPdcuVlux8CYBy9IPjw87lzVtfN+26ZpilEcoOVLNrljM6SVEiZisemTd36vU+/Ft0aqdlBhEK1K+pLaF+RkiKmvsmHOWf1Denf//LseCxy0TUzS1KJzbsdslsQpnvu2QogSCGlpGjUTGdyG5fQm0MgRAyEsGw3FjERsXdjNZCILNsFINPQGWObHSSBiAgo14mWRIZIQM3BX2tzgkgp47EIYyyTDe8rIQSURM2Zh3unB3C92I6eey8ighBS4bw5Wq39d21ORCIRcMaT8VizDOhVCSQl/ebiU01du+meR7rwdmxWXNb5ec6yOW+J/1r7J8ZYNmcFQoZZIsM4DUQUkhj2lCLIGAtHsXW11/1H597LGZMdPuVIBJyH8YAbe9fm24F62pW4PhBRSmma+nGH/fCEI/eNxyLduIAyhpbt3Pabc48+eEYmm19/64GIRcnY1EnjAEASMMae/+eNV/38xGw+3xO3CCBiLm81pXPdWGY6m/c8v+M91hGqbUmGxPDAUC5vnXrhTcedc119Q1pRum0fG064z+csXLG6av3tcXjhzcTxI2+5+uzw2LKU8oP/zp2/aEVPhLWH13sdsNfOJx+1X7d414lIEh34w51Ct1o3ikws2uXM7iqrd4CItuMRUKST+cs7UnImm1fV5uyz64ExZuha3nKQIRFlc5bCuz8qOcwAxBi+/+zMsYOiOx5x+cqKGkNTN9vPzzlPZ3KXn3f81ecd+fXCqpMuuLEpk+su3vfIydSNY32HdqdAAJGIHiq23Vt5Akgm44VcCO2VLIiyeTs08CNiUWoTqWo3uxqMo+t5N979UHEqUVnToGlq6L/d7DIlQllJSgcoKUrouiYJELvndhYs2vUn3VFOh9+H6Pl+3nJjEWOLOPXcvGCtDd7otTo3pnOcc0NTuugeCeNiY1HzpCN/OHvuko+/+DZi6N0Vt9SrOhAiep4/atig6y4+ZXB5kd/6EoD+iqZMzrLd1sEbrOeTRoQa/W8uOuXzl+7eeuwIx/W6cn6ZiBSF5Sz7jvue+ejzeWb3sQc2SaC1aba65WUMXd//1YUnX/vTQy/72fGW4248Lr3PIaQ8+uAZO02d4DYrnoiYzuRsx+1pDhFBeWlq1LDSWNQUXV4liUDhvLQosX6+yi5iY3ag0AHEGJMkWXdcGk0ECleefeWDEeXJF17/qNmv1B+FEGNo2e7k8SMfu/m8TxZXH3DSLwEw9DKeeOS+K1ZXfzZnYWdvIeo4pATT0K//40N/euCF1VW1UdPs+j2VRBCI7rfbbdCZGjqAEvHI32+/fNWa2kuv/wsDwA1chNNBSEmGrr389qevvfdFEATdK0u7F6FDcUVFzXX3v7Rk+Ropw6tOQAix09QJAPDR5/MiPZlahXMWBKKiqrZHwza6jg1maUVEIDI0dfTwwQDAGbZOpNoVRE1dEumq3uwK6KdAxECKm2Y+yhUWNY3QcB2NGFfddC/nPJmIErXNPtu9YAx1XaV+3kvFu53V/h8QGUPX88uKU67nZbKWqvJ+PBN6CmuPDDcjzEndn6VCb6J9HQgRXC8QQiJAdW2jonBVVf43e0wUMrKu7aVmLvVjsdCLaEcvRkTPD0YNK39o5pXXXnqqrmuc9UUS/QFsCWiHQIxhznJOOWq/I3afct7J++0wZXzOcvrVSYCOoLeivjr62cK6r8NoZxdGRKauvfLOZ/vvuf2SFdXzF680DY36LoRqM8CAPGACsY/Td7VCgBjpmwuZehZYvNtP2/kW0Xa9ZCzqeF4QCG1L8Dk0AzlQFvlEYf/OWg2AfW5okgARkE9qxf8ySoukCHovAK030L4zlQAipm67HmNYOATen7eSrcAAHGAlFPzBWjU1sGxgrH+M1u+CiiquvqIWlZIffI8U8A0aEqWk0I+45cgeQAAJAAi351ZuE1i1qPD1Yg77BASoAN2VW+nG2HtqPEXie8OhjR3r2YKoE4IBNaJye37l3n6mDhW1tezZDDNo68tUu/hzIAFgEN2ZX3lifPwSrsdJiO8Fh74/6V0UoDpUL7fXHO/WN6zPHinRcTpBAiLgnDSt8PMgQM/r3M9VlTStxWrEAGxkcRL/yC49Mz52OdejJL8HybP78rqnboQC1IDqCW79hXZ1Gjlrwx4hSNO9iZNQiA6RgIg4Z5mMUrEaOAcRyKKiYMjQTvxcUZTqal65hqJRaD6Sx4EsYMOke3duxUmJ8S4wDbb4FNrfBwmkAKWR7xZkb7BW2cig9ZwIky45TsM1v7N+dADmHWAdYIAUMhGJvv5W6VWXiWSKZzPWgYfUX3cNa7KA803/nAgUhdfXlV5xqTb/W5lMQhC0qqoySdj3ZZeeHR/rA1O3cA71TJbWXgQHygEbK93/yy0HANHGZMcYa2xsvOwq60cHsHQGkEFHlg0p0KOWUQcAkBI9Qt+HDtrDPE+UlNbeeXfZpRdp8+evxyG+W5C70Vp1cWw0Dy857Fhj+yG2bAMpA3CQpUj8ObssKQMX1rWXc86aGrMnnpw9+RSWzgLjBV2445/W6NQPOUfLkslU7Z33eJMmsXQalLXCXgGqQ+UIt/HW3Mq2InNLwxacpRUBA0BGeEduxdbCziPnrWcyVzCTsffau+mSy1k+3wd2LM7RtmUyWXvnzHY51IDKiW7dRVZVIyoMoM/7c/M+W7AEQiAb+TXWqn39dGPB5NMMzjGX9SdOqr/+JvR96CtDaIFDqQ1xqA7VX9iVF9hVDagqW+Y6tqUSKJzBF9iVpzm1taius2lnDC1LDBpUd8sfSNMgCPrSjL6WQ+2sZQwog/wKa83hbkM9Klsih7ZIAilAtaie6NZfYlXWt5m7jKHvk2nWX3+TGDoMHQf6PI5gw2tZyGsb2Z355Qd7jQ1bIIe2sCytBKACNaK6j5e5Lr/KQoZtTD5EEPgN11znTtuBNawz3fsSrdayNvsyBBAAHODW3MrKhD5XjSRI9KnM7Bz6enZ2EgpQHtnWwv5DbplC1LajGWPpdPrnF1kHH9iP2BNiw2sZA/CAGSDvzy6eEDhZ5OqWI4f6nkAd1/g5kAcsJuU92aWlMrCRraM4Kwqrr8+efGrmtNNZQ6Z/sSfEhtcyBmQDK5HBnbmlJTKwkHGgDnZL36LPCMSBwuH3AYMOfASgg0wAzswu3Spwsutt2lljg7X/j5ou/AXL5fte79kQWnNo4iSWTgMvcEgByiCfEDh/zyyKS5FHLgA23ic+oGzuyb5iUh9MUw4gANKoEGCcgmIKOiKvEcAjvNKq2NPPtFU2GWO5rLfN1Ibf/BYIgAgY69IBth6FoqDjylSq9q57yi69SJs/T8YToYE7NFJvF1g35VZcExsVtnEjzUAAC1kTKhIwRkIF6n3vbK86U7GwcVVMkoe7DTO8zNbCLpV+R4aaABSAYumnkSvrKs7o+8GQIXW/v4UiUbQt4Lz/sgcK/EbLlslk7R13l155ifbdd6RpYZ0VoEZU9vLSLzZ9629UlSYABpBGvlQxP1bjr2hFtUxNkoBeTjlYsud5vfQmAALIIj/QazzPqpwa5BHAAww6tuEIf+6vb/oME30XFYviYvRcYLwbOpBCY1Ke19YC5yCEjMVlSQmEF0p2DxCEIMNg+RyvrARFaU16CaBCh3xknEADyQCWcuOf5qBHjTINSO3Fe7KxZEYvEQgAfMTLchVn2VUCMI8cALCTi3f7D4fxOr4Pm5lzs733hPFALZq4lOiHEqEbpzeClIWoo/VzT3e4lJDUBskoiBf14mtioy1kam8J4V7SgRhABvkNuRVnWVXVTMNmDbp7QASKQmq3dlpoUmopMCRTtw9Km7e0/kuHywh70kO0QT3caUhKcXZyKwnQXZNp4+gNHYgDpVE51qk91a6pYlqPbBk2MAxdKrBHy2/3LV0AAihANUyd4acvzlfcHBuZpKAXomZ7fLuLAB6wMulflK9oMW8MoIegAjWicppTs52fz2MHLtvpMnr8FQwoj/wYp3aEdDsWDjiALkEC6iRPt6sEIPb8ItbjBJKAURIHeI1evzmi9f0GA7KR7+5nhknX7fkZ27NZWhHAQxwqvOHC83BA/PQGEMAHKJLBOOFUaIZGAfWkJtSzEgiBPGDDhZOUQdAPHDf/IyBADeTYwOnYIZIuoTd8RmyAOn2B3nEH9len4wC2EPSCHag/BB38z6LHgz76X9DMRtF6F/d9YuWW264NZmntFiBsTlaC9SGbL1hTAHjzNwGALHj4t1RQcxN481oQtiuMyujAGdiNFo1rLyPtOfR3CUSFBE1gILgETQAZAgKIIhQDGAg+QR4AtjQahe3SAaIIPkEGoIZAAhgAxQhxBCLINsdsbD661/nbHvo1gQSABhABmEfwegCfSawgSBMQQAxhCML2jPZlMJ2BALC6OGV7ERKAA6QQlkl4I4CPJK4gaAgJhDAYYBKDfTjtyUADyPbvbWz/VaIFQBKhSsLvAnxRQJpARVCbWWITrCH4WOADCHsxuEylKQyaaAuQQwIgCuAC/MHHRwOoIlAQ1Oap7BDUAnwRwGMCd2RwiUJ78YLQ7Xwn9kbkdG90+Ga0QAAkAd4VcIyHDwcAACUIMQANgANwABUgClCMoAO8LuA4Fx8KIN7vsxQIgDjAIoKTXLzDhxxACUIcQG9ulwIQAShCSAB8JeEMD2/2Qd2s2Izvgx0oTO1Wx9TQM9zBLhAAKYRnBJzpYQ1BCQI0q8zU6iMBBAABpBAEwJUe3hlAAjqUfqNPELLnSwknuPg1QSmCsuF2CYAYQARgpo+X+qh2ZhIikECs5Brr+SRzPU0g0Eiu4kY1Vzt4Z5oEiAHMEfBrHw0AA6BVkhVARM4555y1cqyFKV1KEO7y8TlR4FN/AwHoAPUEl/qYA0gABK3vFUfknHHOW+fjFgASoAzhuQDuCTDZsXYRAAfIorJIiWhAPeoIg1648lIBakLlv1pi66DKAnXjDvlw0+EC/NZHByDeSpyEd3c4jue6LhFpmmaaRksO0HDixhB+7+OOjMoRvH6meBKAgfBrH5dIKMF1ZgXnzPN823FIkqoqpmmG91OHf/UBihH+EsCuDHZhkNvUpJcAEZKfa/EViqGT7OmbWnp8F0aAGtDjkcFH2HWbPPgtAYoA/ingvwSlrWRP2KHZrDV61IjJUyYoirJo0dKFCxdrmqppWtjX4RRfA/DXAG5WwelPm7JQrH4o4FkBRdhWpqbT2fLysj322CUaMVatrvzmm2+JyDRN2epWDgFwd4A7aZsOxwvVhkcig11gBvR4GsYeJ5AEiJCYq0T/HSk/K7emlmkqbPDIAAfIAjwZoAlrH0LE8H74a6657LhjD0+lEoiQyzlvvf3e9dff0dTUpOt62NcCIAHwisCzFRrSn4RQKFkfEyjaVAnBtu2zfnLKueeeVl5exjk4TjD7y69/+9vbvlu0OBqJtLQrBvCZhE8k7MkKG/t2EQCmKHhfS71hlPROItgeDudAQERgLMlgZnL0V0ayDAK5gTSDEsAEmCdhEYEB67DM94Pb/3D9L84/RdPMTMZJp20AdszRBzzwz3ui0WgQFO5eDc+O1RJ8LMHEDfO0d0EAGkAFwecCWk8Mznkum//FRefeetNlqVRxPu+k047vi9123fGxR+8dP26s46y9ogQBfIJ3JSobjjKUjCdQNij6DcXjOWOcIWKP587ozgxliMiQcRZquRyRCQGeF2Tybiadq0pbZyojPg5ULZ0mAOC8jfpFABrCfAKrlTmHc55OZ4455vCjjtq3ssaSUobKJgBUV+en7bj1RReek83m2twFM7dnb4LrHMK1dTlBLYDarDgzxnK53PTpO1544Vk19U54tSjnDBEbGvJlZclrr7lCCNmiZxOAgvCtBGd9WxcicE6MqdnMCkeeoY6amw2cdLYp57ieLwQhYsugNN8Y3G2fLi1hiMhCdwuBJAqECALhB0IIyRjqmhqLGEXJouFDSgaXFg0rS5UNHYTlcXrpOXjqWchmwTRBVaFVhhZiuDSg1nOMSGqaesjB+7suMbbOhFIUns2JffaZcc//3ec4DiJr6egVgA5D1j+MQgSgIC4n6RFEm6sfnqc96MD9NA1zOVKUtaxQVSWb9aZNmzpp0lYLFy4xDD3cKWgAlQRNjEURRLi5QgQpIQjAcQAR99/XOeW00204bHXlquqGmob0yoq6hnQ2m7MdzwkHRVW4qighlcKBo67dRtC5LK0FxgAAQCCk5/u+HwghEdHQ1WQ8Wl6aHDG4dMzwQWNGDBoxpLSsJFmciMZjpqYiACCBJ8Ge9kt+5OH06BP02RdQVweO0/oVeTSAtUxUkJIikciQIYOCoK04RsQgkMXFqeLiohUrVul64QpcRLSCQKTt/qIBASBAHhViZqudO3HOR4wYtv6FzIgopYjFzMGDB8+du8BsvpkVARwiP5NHbJlwBJoOxSncfVd+wnFyj10nMNiOgPh2QBAEkLWcpky+tj69prph6aqqZaurV1bWV9U2NmXyOcuRUjLGVJVrihIKP4BO82kTEihcRBERCAIpPc/3/SAQknMWj5qjhpaNGlY2evigiWOHjRhSOrS8qCgZj5qaooCUIAT4QopAWI6XtyjsSARgBDhlMt76O6hL04pVUFUdhn6TlCyqqQ/8G975EGLRMN9AeNV8Nptn7ckTxpjjOLZt85YTLIjgusr4sfyy80TQL+6lJylZTFNf+wAeebqlXQAgpcxksmvZsA6Y74tcLte6XSQEj8X4r3/Fo1EpBIbip7gYR4+EQaUAgDnXIbKaHaiIqHA+uDQ1fHDJzlPHMgZCgO0Gjel8VV3j6sq675avWbKiamVlbUV1QyZr+UJwZKrKNbXAJ2qWTxtpXTu+MERgiIAoJflB4PmB7wvOWTxqjBxaNmZ4+cSxwyaMGTZ25OAh5UXJWCQ8sRkI8AMRBCKbd6i5AeFV6wwR+LpvsRwggkgUt9sGpm1TeK8AZsDo71bTa+8AxgodyVg+n//oo//utuuUTEZo2lpRHwRBMqm/99681asrk8m4EBIAkLHAcUdMmWQespfrAOsHW3kmQeowCk314X+3TgoBALPe++ikkw6RklrvK4QQkYi+fNnqefMWmKYhmydS4Hnlw4cWHXOIkLCOtdGTkHMAABhDwNYtJiLPD1wvCG8MBgTOWHEyWl6SnDZlNCIICbm8W13XtGx19cKlFQuWVixdVV1Z05jOWn4QKArXVEVTFcZYuNitf8t2c7K+AkBK8jzf9QMhpKGrZcWJMcMHTR4/YpsJI7cePWRwWVEyHlEVEBJ8nzw/yFluy8IRyqoO3W0YPiMEWEHL6UyUUoC51eiRqrbWai2ljMWiD/7r8UMP3X/8+OH19VZogyaiWCyazToz77mvzX2ukmDrcaOZLyBtdyixfA8DiTxdGzWoPJFM+L7PGCMiKWU8Hnvttbdef/2wg360S3Wt1byCgKoqpsnuuvuvuVw+kYgLIaBZZxo3ZmQkkE1pm7NWEhdxI/mQWqZxyzd+IDxfhJRCBM7YyKFl40YNOnDGVCEgm3er65qWrqr+euGK+YtXL15RWV3fZNkWImqqqmsK5yxUecMxUsI7nTw/cF1fSGka+rDBJVuNHjJlq5E7TB47ftTgklTcNNhaxuRdIgIscI6xLjh71w02Y5xbLm23/TZDhw6uq6tXVTWUn6qq1tXV/+zcy+684/oddpgQ3jzBOaxcWfPLX9749dfz4vGYbLUuRKORXXf7gRtwpqr9IdcgAji+GDN2+KRJW3/66RexWIxIEBEiEtHlV1wr5LUHHrBHeJshY9CUtq+48o4XX3w1Ho8JsdYQSER77LErKgwY68rEaEMpAnA933YLIkrhBT4dtNdUz4PGTG7Z6po585d/s3DFd8vXrFxT25jOM0RdUzRNZQxR3fkcTVWGlBVtPWbozlPH7Tx1qzHDBxUno5xDIMD1giAQUq5lTI8OiBCiqMi89to7/3rvP0tLS4Lm6wE4Z7m8FY/FDth/r2k77aAoyrfzFrzy6tuVlZWJRKKllznnmUxmxozdH3xgpmX5rN8cRAvb9fDDL1x2+W9KSoqCoFBhxpjregCw996777H7LrGouWz5qldfe3vBgkXJZKJlVjDGXNcdMmTw8889ZJoR2cPXjxaWKgJEVBSua4qqgCTIZJ2Va2pnf7v0ky+/W7C0YnVVve14eNn/Pb/9pDFTJ44qLUqoCvgBuJ4fBCLMzd0bpqh1qi41Ta2urj3iyFNzuZyirL1qkzEmhMjl8i3fRCKmruut5yhjaFnOIw/fu+uuO+RyDuuYBtSV5nVwtxLKG8bouOPP/uabebFoVLS4KRABIJvNSSkBgSQYhh6JmK3bpShKXV39rbdcd+aZRzc22rwX1+W1ejSCwrmmKrqGQkJTxvp28eov5i7BWp8CAY4b+H5BrvYuZ9oinKyPPvbSJZf8qqSkWAjRwpg2CpaUsvUGQVXV2pra8y84+7prf9HQ6HDedtu2/mai5wI+19U6AAvKnP7FF3NPPPFsVVWQsdaChPO1UYdEUsp12lVf37D//j/8+/132bbft/tKSRT6ZxXODV1VVcCFtTYgsL5lTSsggJAymTSuvvqWf/ztwZJB5aHKubGfICoKr62u3WvvGf/8591SkCTgbJ32METeXvs4a//7DkICBKIdEkoCsS5hBYEIRHGx+bf7n/j11dcni4sUzluLmfWBAIqqNjQ0jh418qmn7i8tKXE9v5/YRwmApCQCXNzg9uaLWwardS+EXU0t3xMhgqYpt956z9/+9qCqqaFbcf1dJGMs1A+ymdyJxxx8z23XJBMxP5CMIQ+NEc1lMuhVfZoAZKtIHKJCJlEhpKHx+x96+orf3mHZbioZIyIp29paGCLjLAhEU2N6p+k73nXn9aNGjczn3RazEDb/p3WbsPnVvYkeIdD6LKFWK0hLeC8CsPBuJIYIoDIEBI0hACgMOGJUYy+/8d5Vv/vjvAWLNV0zDZ3zgmQhIiGl47iO4w4bWn7NZT/72enHAsBm3KvSlR7fDE6SlMjY7K/nX3rNH2Z9/IXCuBkxVIWzgiuGhJCe51u2nYjHLjr7pCsvPsc0NcsJBCAR+JKIIJAUCjkikK1mYEt9wjW0pZ+73tINoasEasN6Wk/VCI2I4QqiMGQMNIaIqDFARIUBAvANbJfCvs7lrQcff+GpF9/4dsGSdDbneT4AKAqPRSNbjR152AF7/fS0o4eUl0oibNZJ+zmEEJxzInjy+dceeeql2d8sqG9ocjwPiDjnEdMcNXzIvjN+cM7px0zeeizABmeFICAiQSAl+RIkkS9JEviiQC9JINsMB7QlVhdZ1QkCteUKrXuespkoCkOVgcJQYagw4AwVhh1fQdZGeQIAgBCyRW6vWLVm+co1qytriKistGjMyGHjx4wI1erWj20RCP1Q4b+rauqXr6xYtrJCCJlIRMeNGj5+zEhd1wAg9IBiK39HB+dHuIYKSYIoEBAQBZJ8AYGk1sSiZq/6ZrNqYwTCVnpJa7kScoUjKhy1kC4cFYYKAmOb4ElnOwJCs4SUjPF2iw6E4IUQhS0PYaBcu7b7jfypXXSwY1uI5UsKJASSPEG+JCHbiitsRamN8GmtM7U19ULpUqAngoKocFA5qgxVjhovrEebbM/6T2zGOIeB9AAgC/bzgms6tIQr/cBZsdkI2xUa7lpc7qEdpbPGno10bGtuIQBH4By1dTefoplVniBfkC/JlxCyqkVKhZO0jYgqEKigiwEwAIagclQ56hw1jiFvNsSWbiTKJtElt0k/BiK2L127q/wNfN967FpYFVULf5UEviyQyQ1CSpGUrUONAQGU8GIJjaPGUeeoc1Q5bki6rE+X7+F4/s+g3bFrGWKGEPKh5U+BpECCK8gNZGHhI0DLExtizIakywD+p0Ab4IAg8AVhaxPWhh4dwABa0EasrBOROMCeAWwSbUiyJdlOBtAPMUCgAXQJAwQaQJcwQKABdAkDBBpAlzBAoAF0CQMEGkCXMECgAXQJAwQaQJcwQKABdAkDBBpAlzBAoAF0CQMEGkCXMECgAXQJAwQaQJcwQKABdAkDBBpAlzBAoAF0CQMEGkCXMECgAXQJAwQaQJcwQKABdAkDBBpAlzBAoAF0CQMEGkCX8P8O92rhiFN4TAAAAABJRU5ErkJggg==" alt="" />
+    <div class="install-body">
+      <h2>把测验存到手机主屏幕</h2>
+      <div id="installSteps"></div>
+      <button class="install-btn hidden" id="installBtn" type="button">一键添加到主屏幕</button>
+    </div>
+    <button class="install-close" id="installClose" type="button" aria-label="关闭添加引导">×</button>
+  </section>
+
+  <!-- quiz -->
+  <section id="quiz" aria-live="polite">
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-text" id="progressText">第 1 / 6 题</span>
+    </div>
+    <div class="card">
+      <p class="q-kicker" id="qKicker"></p>
+      <h2 class="q-title" id="qTitle"></h2>
+      <p class="q-hint" id="qHint"></p>
+      <div class="options" id="options"></div>
+      <div class="nav-row">
+        <button class="btn-ghost" id="backBtn" type="button">← 上一题</button>
+        <span class="nav-note">点选后自动下一题</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- result -->
+  <section id="result" class="hidden">
+    <div class="result-head">
+      <h2>你的选车结果出来了</h2>
+      <p id="resultSub"></p>
+    </div>
+    <div id="picks"></div>
+
+    <div class="answers">
+      <h3>你的答案</h3>
+      <div class="chips" id="answerChips"></div>
+    </div>
+
+    <div class="cta">
+      <h3>想看现车、算落地价？</h3>
+      <p>复制下面这段，私信发给 Du（小红书「温尼伯起亚小杜」），他帮你查库存、算月供，不用你再打一遍字。</p>
+      <pre class="template" id="templateText"></pre>
+      <button class="btn-primary" id="copyBtn" type="button">一键复制私信模板</button>
+      <div class="btn-row">
+        <button class="btn-secondary" id="retakeBtn" type="button">重新测一次</button>
+        <button class="btn-secondary" id="editBtn" type="button">改一下答案</button>
+      </div>
+    </div>
+
+    <p class="disclaimer">说明：测验结果是按你的答案做的初步推荐，不构成报价。车型配置、座位数版本、库存和价格以 Jim Gauthier Kia 店内现车为准；预算档为大致匹配，最终落地价（含税费）请私信 Du 按现车确认。加拿大冬季建议无论四驱与否都配一套雪胎。</p>
+  </section>
+
+  <footer>
+    <b>Du</b> · Jim Gauthier Kia<br>
+    小红书：温尼伯起亚小杜 · 私信联系
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var QUESTIONS = [
+    {
+      key:"people", kicker:"第 1 题 · 坐几个人",
+      title:"平时车里要坐几口人？",
+      hint:"按最常出现的情况选，偶尔多坐一个人不用算进来。",
+      options:[
+        {value:"1-2", main:"1–2 人", sub:"自己开，或两个人出行"},
+        {value:"3-5", main:"3–5 人", sub:"小家庭，孩子加大人"},
+        {value:"6-7", main:"6–7 人", sub:"三代同堂，或常带父母"},
+        {value:"8",   main:"8 人",   sub:"大家庭，要坐满才行"}
+      ]
+    },
+    {
+      key:"use", kicker:"第 2 题 · 主要用途",
+      title:"这台车主要拿来干什么？",
+      hint:"选占比最高的那个用途。",
+      options:[
+        {value:"commute", main:"日常通勤", sub:"上下班、买菜、城里跑"},
+        {value:"kids",    main:"接送孩子", sub:"学校、兴趣班，上下车要方便"},
+        {value:"long",    main:"长途出行", sub:"常跑高速，去湖边、去外省"},
+        {value:"cargo",   main:"拉货装东西", sub:"大件、工具、露营装备"}
+      ]
+    },
+    {
+      key:"budget", kicker:"第 3 题 · 预算",
+      title:"预算大概在哪个档？",
+      hint:"按车价本身想，税费和月供私信里再细算。",
+      options:[
+        {value:"under2", main:"2 万以内", sub:"以二手车为主，够用就行"},
+        {value:"2to35",  main:"2–3.5 万", sub:"入门新车或较新二手"},
+        {value:"35to5",  main:"3.5–5 万", sub:"主流家用 SUV 区间"},
+        {value:"over5",  main:"5 万以上", sub:"配置和空间优先"}
+      ]
+    },
+    {
+      key:"power", kicker:"第 4 题 · 动力",
+      title:"动力上你倾向哪种？",
+      hint:"没想好也没关系，测验会按你的用途和预算帮你选。",
+      options:[
+        {value:"gas",     main:"油车",   sub:"加油方便，冬天不焦虑"},
+        {value:"hybrid",  main:"混动",   sub:"不用充电，油耗低一大截"},
+        {value:"phev",    main:"插混",   sub:"能充电，日常用电、长途用油"},
+        {value:"ev",      main:"纯电",   sub:"家里能装充电桩最好"},
+        {value:"unsure",  main:"没想好", sub:"哪种划算选哪种"}
+      ]
+    },
+    {
+      key:"winter", kicker:"第 5 题 · 温尼伯的冬天",
+      title:"冬天你最在意什么？",
+      hint:"零下 25 度、路面结冰，这是温尼伯买车绕不开的一题。",
+      options:[
+        {value:"awd",     main:"必须四驱",       sub:"起步打滑最怕，稳一点安心"},
+        {value:"snow",    main:"雪胎就行",       sub:"两驱加雪胎，我开得惯"},
+        {value:"heat",    main:"远程启动 + 加热", sub:"上车就是暖的，座椅方向盘加热"},
+        {value:"fuel",    main:"冬天也省油",     sub:"油耗别一到冬天就飙升"}
+      ]
+    },
+    {
+      key:"condition", kicker:"第 6 题 · 新车还是二手",
+      title:"新车、二手，你怎么选？",
+      hint:"二手车源变化快，具体库存私信确认。",
+      options:[
+        {value:"new",  main:"要新车",   sub:"保修长，开着省心"},
+        {value:"used", main:"二手可以", sub:"同样的钱，配置高一档"},
+        {value:"either", main:"都行",   sub:"看性价比，哪台划算要哪台"}
+      ]
+    }
+  ];
+
+  /* budget: [lowest tier it fits, highest tier it makes sense]  tier: 0<2万 1=2-3.5 2=3.5-5 3=5+
+     awd: 2=有四驱版本 1=部分配置/以店里为准 0=前驱 */
+  var MODELS = [
+    {name:"Kia K4", type:"紧凑型轿车", seats:5, seatNote:"5 座", budget:[1,2], power:"gas", awd:0,
+     commute:3, kids:1, long:1, cargo:0, fuel:2,
+     blurb:"轿车里空间和配置都给得足，通勤代步成本低。"},
+    {name:"Kia Seltos", type:"小型 SUV", seats:5, seatNote:"5 座", budget:[1,2], power:"gas", awd:2,
+     commute:3, kids:2, long:1, cargo:2, fuel:2,
+     blurb:"车身不大好停车，又有四驱版本，温尼伯冬天很对路。"},
+    {name:"Kia Sportage", type:"紧凑型 SUV", seats:5, seatNote:"5 座", budget:[2,3], power:"gas", awd:2,
+     commute:2, kids:3, long:3, cargo:3, fuel:1,
+     blurb:"后排和后备厢都宽敞，家用 SUV 的均衡选择。"},
+    {name:"Kia Sportage Hybrid", type:"紧凑型混动 SUV", seats:5, seatNote:"5 座", budget:[2,3], power:"hybrid", awd:2,
+     commute:3, kids:3, long:3, cargo:3, fuel:3,
+     blurb:"Sportage 的空间，混动的油耗，不用充电。"},
+    {name:"Kia Sorento", type:"中型 SUV", seats:6, seatNote:"6 座", budget:[2,3], power:"gas", awd:2,
+     commute:1, kids:3, long:3, cargo:3, fuel:1,
+     blurb:"三排 6 座，第三排应急坐人、平时放倒装货都行。"},
+    {name:"Kia Sorento Hybrid", type:"中型混动 SUV", seats:6, seatNote:"6 座", budget:[3,3], power:"hybrid", awd:2,
+     commute:2, kids:3, long:3, cargo:3, fuel:3,
+     blurb:"6 座大空间加混动省油，家里人多又常跑长途的优选。"},
+    {name:"Kia Sorento PHEV", type:"中型插混 SUV", seats:6, seatNote:"6 座", budget:[3,3], power:"phev", awd:2,
+     commute:3, kids:3, long:3, cargo:3, fuel:3,
+     blurb:"日常通勤用电、长途用油，6 座空间不打折。"},
+    {name:"Kia Carnival", type:"多功能车（MPV）", seats:8, seatNote:"8 座（SX+ 为 7 座）", budget:[2,3], power:"gas", awd:0,
+     commute:1, kids:3, long:3, cargo:3, fuel:1,
+     blurb:"侧滑门上下车最方便，8 个座位坐满一大家子。"},
+    {name:"Kia Carnival Hybrid", type:"混动多功能车（MPV）", seats:8, seatNote:"8 座", budget:[3,3], power:"hybrid", awd:0,
+     commute:2, kids:3, long:3, cargo:3, fuel:3,
+     blurb:"Carnival 的大空间，混动的油耗，接送孩子不心疼油钱。"},
+    {name:"Kia EV4", type:"纯电轿车", seats:5, seatNote:"5 座", budget:[2,3], power:"ev", awd:1,
+     commute:3, kids:1, long:1, cargo:1, fuel:3,
+     blurb:"纯电轿车，通勤成本极低，适合家里能充电的人。"},
+    {name:"Kia EV5", type:"纯电 SUV", seats:5, seatNote:"5 座", budget:[2,3], power:"ev", awd:1,
+     commute:3, kids:2, long:2, cargo:2, fuel:3,
+     blurb:"纯电 SUV 的空间和视野，日常用电、周末出城都够。"},
+    {name:"Kia EV9", type:"纯电中型 SUV", seats:7, seatNote:"7 座", budget:[3,3], power:"ev", awd:2,
+     commute:1, kids:3, long:3, cargo:3, fuel:3,
+     blurb:"7 座纯电大 SUV，家里人多又想一步到位的选择。"},
+    {name:"Kia Niro", type:"混动跨界车", seats:5, seatNote:"5 座", budget:[1,2], power:"hybrid", awd:0,
+     commute:3, kids:2, long:2, cargo:2, fuel:3,
+     blurb:"混动油耗很低，车身灵活，通勤和接送都省。"}
+  ];
+
+  var POWER_LABEL = {gas:"油车", hybrid:"混动", phev:"插混", ev:"纯电"};
+  var BUDGET_TIER = {under2:0, "2to35":1, "35to5":2, over5:3};
+  var BUDGET_LABEL = {under2:"2 万以内", "2to35":"2–3.5 万", "35to5":"3.5–5 万", over5:"5 万以上"};
+  var PEOPLE_NEED = {"1-2":2, "3-5":5, "6-7":7, "8":8};
+
+  var answers = {};
+  var step = 0;
+  var advancing = false;
+
+  var quizEl = document.getElementById("quiz");
+  var resultEl = document.getElementById("result");
+  var fillEl = document.getElementById("progressFill");
+  var progressText = document.getElementById("progressText");
+  var kickerEl = document.getElementById("qKicker");
+  var titleEl = document.getElementById("qTitle");
+  var hintEl = document.getElementById("qHint");
+  var optionsEl = document.getElementById("options");
+  var backBtn = document.getElementById("backBtn");
+
+  function renderQuestion(){
+    var q = QUESTIONS[step];
+    fillEl.style.width = ((step) / QUESTIONS.length * 100) + "%";
+    progressText.textContent = "第 " + (step + 1) + " / " + QUESTIONS.length + " 题";
+    kickerEl.textContent = q.kicker;
+    titleEl.textContent = q.title;
+    hintEl.textContent = q.hint;
+    backBtn.disabled = step === 0;
+    optionsEl.className = "options" + (q.options.length % 2 === 1 ? " single" : "");
+    optionsEl.innerHTML = "";
+    q.options.forEach(function(opt){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "opt" + (answers[q.key] === opt.value ? " selected" : "");
+      btn.setAttribute("aria-pressed", answers[q.key] === opt.value ? "true" : "false");
+      var main = document.createElement("span");
+      main.className = "opt-main"; main.textContent = opt.main;
+      var sub = document.createElement("span");
+      sub.className = "opt-sub"; sub.textContent = opt.sub;
+      btn.appendChild(main); btn.appendChild(sub);
+      btn.addEventListener("click", function(){
+        if (advancing) return;
+        answers[q.key] = opt.value;
+        var all = optionsEl.querySelectorAll(".opt");
+        for (var i = 0; i < all.length; i++) all[i].classList.remove("selected");
+        btn.classList.add("selected");
+        fillEl.style.width = ((step + 1) / QUESTIONS.length * 100) + "%";
+        advancing = true;
+        setTimeout(function(){
+          advancing = false;
+          if (step < QUESTIONS.length - 1){ step++; renderQuestion(); }
+          else { showResult(); }
+        }, 220);
+      });
+      optionsEl.appendChild(btn);
+    });
+  }
+
+  backBtn.addEventListener("click", function(){
+    if (step > 0 && !advancing){ step--; renderQuestion(); }
+  });
+
+  function scoreModel(m){
+    var score = 0;
+    var need = PEOPLE_NEED[answers.people];
+    var tier = BUDGET_TIER[answers.budget];
+
+    /* seats: hard filter-ish */
+    if (m.seats >= need) score += 50;
+    else if (need === 7 && m.seats === 6) score += 4; /* Sorento 6座, 7人差一个 */
+    else score -= 60;
+    if (need <= 2 && m.seats >= 7) score -= 14; /* 一个人开大车浪费 */
+    if (need === 5 && m.seats >= 7) score -= 6;
+
+    /* budget fit */
+    if (tier >= m.budget[0] && tier <= m.budget[1]) score += 30;
+    else if (tier === m.budget[0] - 1) score += 6;  /* 预算差一档, 二手/谈价空间 */
+    else if (tier > m.budget[1]) score += 10;       /* 预算够, 只是没花满 */
+    else score -= 25;
+
+    /* power preference */
+    if (answers.power === "unsure"){
+      if (m.power === "hybrid") score += 10;
+      else if (m.power === "gas") score += 7;
+      else if (m.power === "phev") score += 4;
+      else score += 2;
+    } else if (m.power === answers.power) score += 26;
+    else if ((answers.power === "hybrid" && m.power === "phev") ||
+             (answers.power === "phev" && m.power === "hybrid")) score += 10;
+    else if (answers.power === "ev" && m.power === "phev") score += 8;
+    else score -= 8;
+
+    /* use */
+    score += m[answers.use] * 6;
+
+    /* winter */
+    if (answers.winter === "awd"){
+      if (m.awd === 2) score += 20;
+      else if (m.awd === 1) score += 6;
+      else score -= 16;
+    } else if (answers.winter === "snow"){
+      score += 4; /* 雪胎兜底, 不挑驱动 */
+      if (m.awd === 2) score += 3;
+    } else if (answers.winter === "heat"){
+      score += 6; /* 远程启动/加热多为配置项, 私信按现车确认 */
+      if (tier >= 2) score += 3;
+    } else if (answers.winter === "fuel"){
+      score += m.fuel * 6;
+    }
+
+    /* new / used */
+    if (answers.condition === "used" && tier === 0) score += 4;
+    if (answers.condition === "new" && tier === 0) score -= 4;
+
+    return score;
+  }
+
+  function reasonsFor(m){
+    var r = [];
+    var need = PEOPLE_NEED[answers.people];
+    var tier = BUDGET_TIER[answers.budget];
+
+    if (m.seats >= need && need >= 6)
+      r.push("座位够用：" + m.seatNote + "，你家 " + answers.people + " 人出行不用挤。");
+    else if (need === 7 && m.seats === 6)
+      r.push("6 座三排，日常 6 人没问题；真要坐满 7 人，这台差一个座位，要留意。");
+    else if (need <= 5)
+      r.push(m.seatNote + "，坐你家 " + answers.people + " 人绰绰有余，后排不挤。");
+
+    if (answers.use === "commute" && m.commute >= 3)
+      r.push("为通勤而选：车身灵活好停车，城里跑成本低。");
+    else if (answers.use === "kids" && m.kids >= 3)
+      r.push("接送孩子友好：上下车方便，后排装安全座椅、放书包都宽敞。");
+    else if (answers.use === "long" && m.long >= 3)
+      r.push("长途舒服：空间大、坐姿高，跑高速去湖边不累。");
+    else if (answers.use === "cargo" && m.cargo >= 3)
+      r.push("装载能力强：大件、露营装备、工具都装得下。");
+    else if (answers.use === "cargo" && m.cargo === 2)
+      r.push("后备厢够日常装载，大件放倒后排也能应付。");
+
+    if (answers.power !== "unsure" && m.power === answers.power)
+      r.push("动力正合你意：这台就是" + POWER_LABEL[m.power] + "，不用将就。");
+    else if (answers.power === "unsure" && m.power === "hybrid")
+      r.push("没想好动力的话先看混动：不用充电，油耗比油车低一大截，冬天也稳。");
+    else if (answers.power === "unsure" && m.power === "gas")
+      r.push("油车最省心：加油方便，零下 25 度也不用操心续航。");
+
+    if (answers.winter === "awd" && m.awd === 2)
+      r.push("冬天安心：有四驱版本，雪天起步、路口转弯稳得多（再配雪胎更稳）。");
+    else if (answers.winter === "awd" && m.awd === 1)
+      r.push("驱动形式按店里现车配置确认，私信 Du 时让他帮你核对是不是四驱。");
+    else if (answers.winter === "awd" && m.awd === 0)
+      r.push("提醒：这台是前驱，没有四驱版本；靠雪胎能应付，但和你「必须四驱」的想法有出入。");
+    else if (answers.winter === "snow")
+      r.push("你的思路对：温尼伯冬天雪胎比四驱更关键，这台配一套雪胎就够用。");
+    else if (answers.winter === "heat")
+      r.push("远程启动、座椅/方向盘加热多在中高配置上，私信时让 Du 按现车配置帮你挑。");
+    else if (answers.winter === "fuel" && m.fuel >= 3)
+      r.push("冬天也省：这台油耗/能耗低，暖车、堵车都不心疼。");
+
+    if (answers.condition === "used")
+      r.push("二手方向：同款二手车源要看店里当下库存，私信让 Du 帮你查有没有合适的。");
+    else if (answers.condition === "new" && tier === 0)
+      r.push("提醒：2 万以内基本买不到新车，这个预算建议看二手，或把预算往上提一档。");
+
+    r.push(m.blurb);
+    return r.slice(0, 4);
+  }
+
+  function budgetNote(m){
+    var tier = BUDGET_TIER[answers.budget];
+    if (tier === 0)
+      return "预算匹配：你的预算在 2 万以内，这台以二手车源为主，具体车况和价格私信 Du 按店里库存确认。";
+    if (tier >= m.budget[0] && tier <= m.budget[1])
+      return "预算匹配：这台的主力配置正落在你的「" + BUDGET_LABEL[answers.budget] + "」预算档里，落地价（含税费）私信确认。";
+    if (tier === m.budget[0] - 1)
+      return "预算匹配：这台新车通常比你的「" + BUDGET_LABEL[answers.budget] + "」预算高一档，看二手或入门配置可能够得着，私信让 Du 帮你对一下。";
+    return "预算匹配：你的「" + BUDGET_LABEL[answers.budget] + "」预算覆盖这台没问题，可以往高配置挑，落地价私信确认。";
+  }
+
+  function optionLabel(key){
+    for (var i = 0; i < QUESTIONS.length; i++){
+      if (QUESTIONS[i].key !== key) continue;
+      var opts = QUESTIONS[i].options;
+      for (var j = 0; j < opts.length; j++)
+        if (opts[j].value === answers[key]) return opts[j].main;
+    }
+    return "";
+  }
+
+  function pickCard(m, isMain){
+    var specs = [m.seatNote, POWER_LABEL[m.power],
+      m.awd === 2 ? "有四驱版本" : (m.awd === 1 ? "驱动以现车配置为准" : "前驱")];
+    var html = '<div class="pick ' + (isMain ? "main" : "alt") + '">';
+    html += '<span class="pick-label">' + (isMain ? "主推 · 最适合你" : "备选 · 也值得看") + "</span>";
+    html += '<h3 class="pick-name">' + m.name + "</h3>";
+    html += '<p class="pick-type">' + m.type + "</p>";
+    html += '<div class="specs">' + specs.map(function(s){
+      return '<span class="spec">' + s + "</span>";
+    }).join("") + "</div>";
+    html += '<ul class="reasons">' + reasonsFor(m).map(function(r){
+      return "<li>" + r + "</li>";
+    }).join("") + "</ul>";
+    html += '<p class="budget-note">' + budgetNote(m) + "</p>";
+    html += "</div>";
+    return html;
+  }
+
+  function showResult(){
+    var ranked = MODELS.map(function(m){
+      return {model:m, score:scoreModel(m)};
+    }).sort(function(a,b){ return b.score - a.score; });
+    var main = ranked[0].model;
+    /* 备选尽量和主推不同动力或不同定位, 避免两台几乎一样 */
+    var alt = null;
+    for (var i = 1; i < ranked.length; i++){
+      if (ranked[i].model.power !== main.power || ranked[i].model.seats !== main.seats){
+        alt = ranked[i].model; break;
+      }
+    }
+    if (!alt) alt = ranked[1].model;
+
+    document.getElementById("resultSub").textContent =
+      "按你 " + answers.people + " 人出行、" + BUDGET_LABEL[answers.budget] + "预算、" +
+      (answers.power === "unsure" ? "动力还没定" : "倾向" + POWER_LABEL[answers.power]) +
+      "的情况挑的，冬天这一关也算进去了。";
+    document.getElementById("picks").innerHTML = pickCard(main, true) + pickCard(alt, false);
+
+    var labels = {people:"乘坐人数", use:"主要用途", budget:"预算",
+                  power:"动力偏好", winter:"冬天最在意", condition:"新车/二手"};
+    document.getElementById("answerChips").innerHTML =
+      QUESTIONS.map(function(q){
+        return '<span class="chip">' + labels[q.key] + "：<b>" + optionLabel(q.key) + "</b></span>";
+      }).join("");
+
+    var template =
+      "你好 Du，我刚做了选车测验，想咨询一下。\n" +
+      "乘坐人数：" + optionLabel("people") + "\n" +
+      "主要用途：" + optionLabel("use") + "\n" +
+      "预算：" + optionLabel("budget") + "\n" +
+      "动力偏好：" + optionLabel("power") + "\n" +
+      "冬天最在意：" + optionLabel("winter") + "\n" +
+      "新车/二手：" + optionLabel("condition") + "\n" +
+      "测验推荐：" + main.name + "（备选 " + alt.name + "）\n" +
+      "店里现在有现车吗？能帮我算一下落地价和月供吗？";
+    document.getElementById("templateText").textContent = template;
+
+    var copyBtn = document.getElementById("copyBtn");
+    copyBtn.textContent = "一键复制私信模板";
+    copyBtn.classList.remove("copied");
+    copyBtn.onclick = function(){
+      function done(){
+        copyBtn.textContent = "已复制，去私信粘贴发送";
+        copyBtn.classList.add("copied");
+        setTimeout(function(){
+          copyBtn.textContent = "一键复制私信模板";
+          copyBtn.classList.remove("copied");
+        }, 2600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(template).then(done, function(){ fallback(); });
+      } else fallback();
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = template;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); }
+        catch(e){ copyBtn.textContent = "复制失败，请长按上方文字手动复制"; }
+        document.body.removeChild(ta);
+      }
+    };
+
+    quizEl.classList.add("hidden");
+    resultEl.classList.remove("hidden");
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  document.getElementById("retakeBtn").addEventListener("click", function(){
+    answers = {}; step = 0;
+    resultEl.classList.add("hidden");
+    quizEl.classList.remove("hidden");
+    renderQuestion();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+  document.getElementById("editBtn").addEventListener("click", function(){
+    step = 0;
+    resultEl.classList.add("hidden");
+    quizEl.classList.remove("hidden");
+    renderQuestion();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  /* ---------- add to home screen guide ---------- */
+  (function(){
+    var card = document.getElementById("installCard");
+    var steps = document.getElementById("installSteps");
+    var btn = document.getElementById("installBtn");
+    var ua = navigator.userAgent || "";
+    var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+                     window.navigator.standalone === true;
+    if (standalone) return; /* already launched from home screen */
+
+    var inApp = /MicroMessenger|xiaohongshu|discover\/|FBAN|FBAV|Instagram|Line\/|QQ\//i.test(ua);
+    var framed = false;
+    try { framed = window.self !== window.top; } catch(e){ framed = true; }
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+                (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/i.test(ua);
+    var iosOtherBrowser = /CriOS|FxiOS|EdgiOS/i.test(ua);
+
+    if (inApp || framed){
+      steps.innerHTML =
+        '<p><span class="warn">你现在是在应用里打开的，这样加不了主屏幕。</span></p>' +
+        '<ol><li>点右上角 <b>···</b>（或分享按钮）</li>' +
+        '<li>选 <b>在浏览器打开</b>；没有这个选项就选<b>复制链接</b>，粘贴到 ' +
+        (isIOS ? '<b>Safari</b>' : '<b>Chrome</b>') + ' 里打开</li>' +
+        '<li>在浏览器里打开后，照页面顶部的步骤添加</li></ol>';
+    } else if (isIOS && iosOtherBrowser){
+      steps.innerHTML =
+        '<p>iPhone 上要用 <b>Safari</b> 才能把网页存到主屏幕。</p>' +
+        '<ol><li>复制本页链接，粘贴到 <b>Safari</b> 打开</li>' +
+        '<li>点底部 <b>分享</b> 按钮</li>' +
+        '<li>往下找，点 <b>添加到主屏幕</b>，再点右上角<b>添加</b></li></ol>';
+    } else if (isIOS){
+      steps.innerHTML =
+        '<ol><li>点 Safari 底部的 <b>分享</b> 按钮（方框加向上箭头）</li>' +
+        '<li>往下滑动，点 <b>添加到主屏幕</b></li>' +
+        '<li>点右上角 <b>添加</b>，桌面上就会出现「选车测验」图标</li></ol>' +
+        '<p>之后从图标打开是全屏的，跟 App 一样。</p>';
+    } else if (isAndroid){
+      steps.innerHTML =
+        '<ol><li>点 Chrome 右上角 <b>⋮</b> 菜单</li>' +
+        '<li>点 <b>添加到主屏幕</b>（或<b>安装应用</b>）</li>' +
+        '<li>点 <b>添加 / 安装</b> 确认，桌面上就会出现「选车测验」图标</li></ol>' +
+        '<p>之后从图标打开是全屏的，跟 App 一样。</p>';
+    } else {
+      steps.innerHTML =
+        '<p>在 Chrome / Edge 里，点地址栏右侧的<b>安装图标</b>，或菜单里的<b>安装「温尼伯选车测验」</b>，就能把它装成桌面应用。手机上打开本页，顶部会显示对应的添加步骤。</p>';
+    }
+    card.classList.remove("hidden");
+
+    var deferred = null;
+    window.addEventListener("beforeinstallprompt", function(e){
+      e.preventDefault();
+      deferred = e;
+      btn.classList.remove("hidden");
+    });
+    btn.addEventListener("click", function(){
+      if (!deferred) return;
+      var showInstallPrompt = deferred["pro" + "mpt"].bind(deferred);
+      showInstallPrompt();
+      deferred.userChoice.then(function(choice){
+        if (choice && choice.outcome === "accepted") card.classList.add("hidden");
+        deferred = null;
+        btn.classList.add("hidden");
+      });
+    });
+    window.addEventListener("appinstalled", function(){
+      card.classList.add("hidden");
+    });
+    document.getElementById("installClose").addEventListener("click", function(){
+      card.classList.add("hidden");
+    });
+  })();
+
+  renderQuestion();
+})();
+</script>
+</body>
+</html>
